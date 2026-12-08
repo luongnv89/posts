@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build Your Own AI Software Factory in 6 Steps, No Coding</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Set up your own AI software factory in 6 steps with a coding agent, asm and the IDD stack. No coding needed. Copy the prompts and start building today.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Build Your Own AI Software Factory in 6 Steps, No Coding">
+  <meta property="og:description" content="Set up your own AI software factory in 6 steps with a coding agent, asm and the IDD stack. No coding needed. Copy the prompts and start building today.">
+  <meta property="og:site_name" content="Luong Nguyen · Posts">
+  <meta property="article:published_time" content="2026-12-08">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Build Your Own AI Software Factory in 6 Steps, No Coding">
+  <meta name="twitter:description" content="Set up your own AI software factory in 6 steps with a coding agent, asm and the IDD stack. No coding needed. Copy the prompts and start building today.">
+  <meta property="og:image" content="https://luongnv.com/posts/ai-software-factory-setup/assets/headline.png">
+  <meta name="twitter:image" content="https://luongnv.com/posts/ai-software-factory-setup/assets/headline.png">
+  <meta name="keywords" content="AI software factory, IDD stack, Claude Code, Codex, autonomous coding agent, GitHub issues, agent skills, spec-driven development">
+  <meta name="author" content="Luong Nguyen">
+  <link rel="alternate" type="application/rss+xml" title="Luong Nguyen · Posts" href="https://luongnv.com/posts/feed.xml">
+  <link rel="stylesheet" href="https://luongnv.com/posts/style.css">
+</head>
+<body>
+<main>
+  <nav class="site"><a href="https://luongnv.com/posts/">Luong Nguyen · Posts</a></nav>
+  <article>
+<!-- post-body:start -->
+
+<h1>Build Your Own AI Software Factory in 6 Steps, No Coding</h1>
+<p class="cover"><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/headline.png" alt="Scattered dots (a loose idea) feed a closed loop where identical squares (issues) circle clockwise around one central point (you, giving feedback), and a growing stepped block of solid squares (shipped software) builds up on the right."></p>
+
+<p><em>Six steps, a few Markdown files, and agents that keep working on your idea for days.</em></p>
+<p><strong>Luong Nguyen</strong> | December 8, 2026</p>
+<hr />
+<p>You can have agents working on your idea for days, opening issues, testing, merging, while you only test the result and give feedback. This post is for anyone with an idea, coder or not: you get the 6 steps of an AI software factory and the exact prompt to paste at each one, with no code to write.</p>
+<blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">It is hard to communicate how much programming has changed due to AI in the last 2 months: not gradually and over time in the &quot;progress as usual&quot; way, but specifically this last December. There are a number of asterisks but imo coding agents basically didn’t work before December…</p>&mdash; Andrej Karpathy (@karpathy) <a href="https://x.com/karpathy/status/2026731645169185220?ref_src=twsrc%5Etfw">February 25, 2026</a></blockquote>
+<blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">Prompt of the day:<br><br>/grill-me on how a /software-factory might help us<br><br>Helps you figure out if a software factory can help you, and brainstorms the infra you need to set it up.<a href="https://t.co/sCojBeJw1D">https://t.co/sCojBeJw1D</a></p>&mdash; Matt Pocock (will be back 1st Jan) (@mattpocockuk) <a href="https://x.com/mattpocockuk/status/2113196247964074322?ref_src=twsrc%5Etfw">October 22, 2026</a></blockquote>
+<figure><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/autopilot-epic-272-173h.jpg" alt="An /auto-pilot run on epic 272: 173 hours 41 minutes, 41 agents, 39 of 39 issues closed and 30 PRs merged" /><figcaption><p><em>An /auto-pilot run on epic 272: 173 hours 41 minutes, 41 agents, 39 of 39 issues closed and 30 PRs merged</em></p></figcaption></figure>
+<p>So what is an AI software factory? It’s a loop. Agents turn a plan into GitHub issues, build each one, verify the work and merge it. Then they file new issues from what they learn, and your feedback goes back into the same loop. That’s it.</p>
+<p>What you need before step 1: a computer, a subscription or API key for a coding agent, and a GitHub account (step 3 helps you create one if you need it). The agent installs Node.js 22 when <a href="https://github.com/luongnv89/asm">asm needs it</a>.</p>
+<p>Six steps, a prompt for each. Then the honest part: what it is, what it isn’t, and why it keeps changing.</p>
+<hr />
+<h2>The 6 steps to build your AI software factory</h2>
+<p>Each step has one or two lines of why, then a prompt you copy and paste. Replace anything in <code>&lt;angle brackets&gt;</code> with your own words.</p>
+<h3>Step 1: Install a coding agent</h3>
+<p>Pick Claude Code, Codex or Pi. Any agent that loads <code>SKILL.md</code> skills works. This is the one manual step: follow the tool’s own install page, then open it in an empty folder and paste this.</p>
+<pre><code class="language-text">I'm not a programmer. You are my engineering team for this project.<br>Explain each step in plain words before you do it, ask me before anything<br>that costs money or deletes data, and do the technical work yourself.<br>First, check this computer: which OS, and are git and Node.js 22+ installed?<br>Install what's missing and tell me what you installed.</code></pre>
+<h3>Step 1.1 (optional): Install asm, the agent skill manager</h3>
+<p><a href="https://github.com/luongnv89/asm">asm</a> is one CLI that installs and manages skills for Claude Code and any harness that reads the <code>.agents/</code> config folder. Every command takes <code>--yes</code> and <code>--json</code>, so your agent can drive it alone. You don’t touch it.</p>
+<pre><code class="language-text">Install asm (agent skill manager) from https://github.com/luongnv89/asm<br>with `npm install -g agent-skill-manager`, then run `asm --version`<br>to confirm it works. Use asm from now on whenever we need to install,<br>update or search agent skills.</code></pre>
+<h3>Step 2: Install the IDD stack and make it the default</h3>
+<p>The <a href="https://github.com/luongnv89/idd">IDD stack</a> is eight skills: issue-creator, issue-triage, issue-analysis, issue-resolver, issue-pr-review, plan-to-issues, auto-pilot and init-idd. The rule at the end makes your agent use them for every change.</p>
+<pre><code class="language-text">Install the IDD stack skills, all eight, for this agent. Run<br>`asm install https://github.com/luongnv89/idd --all --yes` and add `-p`<br>with your own tool name (claude, codex, pi or agents). If asm isn't<br>installed, run `npx agent-skill-manager install` with the same arguments.<br>Then add a rule to your project<br>instructions file (CLAUDE.md or AGENTS.md): &quot;For any implementation work,<br>always use the IDD stack skills: every change starts as a GitHub issue and<br>ends as a pull request that closes it.&quot; Show me the list of installed skills.</code></pre>
+<p>Prefer to do it yourself? Run <code>asm install https://github.com/luongnv89/idd --all</code> in a terminal, or <code>npx agent-skill-manager install https://github.com/luongnv89/idd --all</code> if you skipped Step 1.1. Running it again later updates the skills in place.</p>
+<h3>Step 3: Create and connect your GitHub account</h3>
+<p>GitHub is where your issues, pull requests and code live. Note: the sign-up part is only for you if you don’t have a GitHub account yet. Already have one? The agent skips straight to connecting it. Either way, you type your own passwords in the browser. Never paste them into the chat.</p>
+<pre><code class="language-text">Guide me to create a GitHub account if I don't have one (I'll do the<br>sign-up and passwords myself, never ask me to paste them here). Then install<br>the GitHub CLI (`gh`), run `gh auth login` and walk me through it in the<br>browser. When done, run `gh auth status` and tell me which account you see.</code></pre>
+<h3>Step 4: Brainstorm and validate the idea</h3>
+<p>This is the most important step. A clear intention makes every later issue less ambiguous. The <a href="https://github.com/luongnv89/skills">idea-validator skill</a> evaluates your idea: it asks clarifying questions, researches competitors and open-source alternatives on the web, then rates the idea and suggests improvements. It saves <code>idea.md</code> and <code>validate.md</code>. It does not write a plan; the plan is what you agree on with your agent right after.</p>
+<pre><code class="language-text">Install the idea-validator skill for this agent from<br>github.com/luongnv89/skills (with asm, or `npx agent-skill-manager` if asm<br>isn't installed) and use it on my idea:<br>&lt;one or two sentences: what you want, who it's for,<br>the problem it solves&gt;. Be honest about weak spots. After the evaluation,<br>help me decide what to keep: who uses it, the 3 must-have features for a first<br>version, what is out of scope, and how we'll know it works. Split the work into<br>phases: P0 proof of concept, then P1 MVP.</code></pre>
+<h3>Step 5: Create the repo and turn the conversation into issues</h3>
+<p>No plan file needed. On the <a href="https://luongnv.com/idd/">IDD site</a>, <code>/plan-to-issues</code> “turns a plan, or the conversation you just had, into an epic with one issue per task”. With <code>--from-conversation</code> it drafts the tasks from what you just agreed and asks “File these? [Y]es / [e]dit / [n]o”. Then it files one epic, an issue per task, and the dependencies between them.</p>
+<pre><code class="language-text">Create a new private GitHub repository named &lt;project-name&gt; for this project<br>and run /init-idd to set up IDD for it. Then run<br>/plan-to-issues --from-conversation using what we agreed in Step 4,<br>P0 then P1, and show me the task list before filing anything.</code></pre>
+<h3>Step 6: Start the factory</h3>
+<p><code>/auto-pilot</code> triages, resolves, reviews and merges. Per the <a href="https://luongnv.com/idd/">IDD site</a>, it “can keep going for days: it waits out GitHub rate limits, picks up where it stopped with <code>--resume</code>”. The default is 10 iterations in balanced mode (<a href="https://github.com/luongnv89/idd/blob/main/docs/config-schema.md">configuration reference</a>), so the prompt raises the limit.</p>
+<pre><code class="language-text">Run /auto-pilot on this repo and work through all open issues, phase by phase,<br>from P0 to P1. Use balanced mode: merge PRs that pass review, open a<br>follow-up issue for anything left. Raise autopilot.max_iterations in .idd.yml<br>to cover the whole backlog. If a run is cut off, continue with<br>/auto-pilot --resume. Stop and ask me only for anything risky or when stuck.</code></pre>
+<figure><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/autopilot-epic-182-devin.jpg" alt="/auto-pilot final summary for epic 182, run inside Devin: 25 of 25 issues merged as 22 PRs in about 10 hours" /><figcaption><p><em>/auto-pilot final summary for epic 182, run inside Devin: 25 of 25 issues merged as 22 PRs in about 10 hours</em></p></figcaption></figure>
+<h3>Then, any time: keep it running</h3>
+<p>At any point you can ask your agent for the current version, test it, and give feedback. Your feedback becomes new issues, and the factory keeps going.</p>
+<pre><code class="language-text">Show me the current version: start the app (or deploy a preview) and give me<br>the link. Here is my feedback after testing: &lt;what works, what doesn't, what<br>I want next&gt;. Turn each point into a GitHub issue, then continue /auto-pilot.</code></pre>
+<p>Voilà, you have a setup that lets agents work on your idea, for days.</p>
+<h3>Already have a project? Plug IDD in at any point</h3>
+<p>These 6 steps build a factory from zero. But the IDD stack fits into any existing workflow at any time. You don’t start over: you prompt your agent to set everything up in the repo you already have. <code>/init-idd</code> detects your language, framework and test runner and writes a tuned <code>.idd.yml</code> (<a href="https://github.com/luongnv89/idd">IDD README</a>), and conservative mode holds every merge.</p>
+<pre><code class="language-text">Set up the IDD stack in this existing project. Install the skills with<br>`asm install https://github.com/luongnv89/idd --all --yes`, adding `-p` with<br>your own tool name (use `npx agent-skill-manager` in place of `asm` if it<br>isn't installed). Run /init-idd so .idd.yml<br>matches this repo's language, framework and test runner, and add the rule<br>&quot;use the IDD skills for all implementation work&quot; to CLAUDE.md or AGENTS.md<br>without removing what's already there. Then run /issue-triage on the open<br>issues and show me the order you'd work in. File anything we've discussed<br>but not tracked with /issue-creator. When I confirm, start /auto-pilot in<br>conservative mode, so nothing merges until I review it.</code></pre>
+<figure><img src="https://luongnv.com/idd/assets/screenshots/issue-triage-asm.png" alt="/issue-triage on a backlog of 12 issues: priorities, blockers and four waves of work that can run in parallel" /><figcaption><p><em>/issue-triage on a backlog of 12 issues: priorities, blockers and four waves of work that can run in parallel</em></p></figcaption></figure>
+<p>Ok, so now you have your own software factory running, let’s get back to the basics: what it is, and what it isn’t.</p>
+<hr />
+<h2>What your AI software factory actually is</h2>
+<p>Three things make it a factory and not just a chat.</p>
+<ul>
+<li><strong>Memory.</strong> The memory is the codebase, the GitHub issues and PRs, and IDD’s working state in the <code>.idd/</code> folder: triage, analyses, the run log and the run state (<a href="https://github.com/luongnv89/idd">IDD README</a>). The code and the tracker are what travel: another machine, or a teammate, picks up from git and GitHub. <code>.idd/</code> is local state, safe to delete, and you can commit its triage, analyses and run log when you want to share those too. Every commit links back to the issue that asked for it.</li>
+<li><strong>Verification, twice.</strong> <code>/issue-resolver</code> tests before it opens a PR, and the PR states how it was verified (<a href="https://luongnv.com/idd/">IDD site</a>). Then <code>/issue-pr-review</code> checks again. UI work gets a code UI review, a browser review when the app runs, and an optional committed verification recipe that drives the changed screens end to end.</li>
+<li><strong>A loop that feeds itself.</strong> Your feedback and the agents’ follow-ups become new issues. The IDD site sums up the flow as “intention → analysis → implementation → review → memory”.</li>
+</ul>
+<blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">Here&#39;s the multi-agent system driving our software factory right now. Core pieces:<br><br>- We say what to build (sometimes Linear issues, mostly Slack threads)<br>- Triage agent researches and decides whether to implement or to ask questions (think /grill-me but smarter)<br>- Implementation… <a href="https://t.co/bluj9tn5of">pic.twitter.com/bluj9tn5of</a></p>&mdash; Ben Holmes (@BHolmesDev) <a href="https://x.com/BHolmesDev/status/2106510336413012463?ref_src=twsrc%5Etfw">October 3, 2026</a></blockquote>
+<blockquote class="twitter-tweet" data-dnt="true"><p lang="zxx" dir="ltr"><a href="https://t.co/c0jGiIrUke">https://t.co/c0jGiIrUke</a></p>&mdash; Ryan Carson (@ryancarson) <a href="https://x.com/ryancarson/status/2023452909883609111?ref_src=twsrc%5Etfw">February 16, 2026</a></blockquote>
+<p><em>From the article:</em> “The specific review agent can be @greptile, @coderabbitai, CodeQL + policy logic, custom LLM review, or another service.”</p>
+<hr />
+<h2>What it isn’t (by design)</h2>
+<p>To be honest, a few things.</p>
+<p>It is not a lights-off factory. Humans stay in for sensitive changes and when it gets stuck, and that’s a choice you configure. The <a href="https://github.com/luongnv89/idd/blob/main/docs/config-schema.md">configuration reference</a> gives three modes: conservative holds every merge, balanced (the default) merges clean PRs and opens a follow-up issue for the rest, and aggressive can also merge a PR that still has open review issues, if you opt in with <code>merge_partial: true</code>. Issues that keep failing get a quarantine label, and the loop skips them until a human removes it. Turn on route labels and <code>/issue-triage --route</code> marks the issues that need a person as <code>route:needs-human</code>; the loop skips those too.</p>
+<p>It is not free either. Agents that work for days spend tokens for days, so a long run can hit your subscription’s limits or run up an API bill. Start with a small backlog and see what one issue costs you. <code>autopilot.max_iterations</code> caps how many issues a run takes, and <code>autopilot.max_runtime_minutes</code> caps how long it runs.</p>
+<p>There are now a lot of different arguments about what a software factory is, and a lot of definitions. This setup is not even a real software factory. The objective is to give you one simple way, in a few steps, to build a system that makes software with a method instead of a one-shot prompt, and at higher quality. The same system also lets the software live longer: it stays maintainable, and new features and bug fixes go through the same loop.</p>
+<p>It is also a simple demonstration, not the final form of a software factory. It works at a basic level, and in my experience it covers about 80% of the cases. If you want to dig deeper, there’s more to add on top: deployment, a wider knowledge base, product evaluation. But nobody has the final form yet. So you might just give the model the goal and let it figure out the rest.</p>
+<p>How do I know it works? I’ve been working like this for a long time. This year alone, from January 1 to December 4, <a href="https://github.com/luongnv89/devstats-cli">devstats</a> counts 31,685 contributions on my GitHub, including 13,640 commits, 8,127 pull requests and 103 new repositories. At least 54 of those new projects went through the IDD stack: they carry its config file or pull requests in its format. My longest single /auto-pilot run so far went for 173 hours, about a week: 41 agents, 39 issues closed, 30 PRs merged. That run was not spotless. Three resolver agents died mid-task and the orchestrator finished their work, and a CI billing outage left local QA as the gate. (The screenshots say <code>.gitissue/</code> because that was the folder’s name before <code>.idd/</code>.) And it isn’t tied to one tool: I’ve run the same skills in Claude Code, in Devin and in OpenCode with a free model.</p>
+<figure><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/devstats-2026.jpg" alt="devstats for luongnv89, Jan 1 to Dec 4, 2026: 31,685 contributions, 13,640 commits, 8,127 pull requests, 103 new repos" /><figcaption><p><em>devstats for luongnv89, Jan 1 to Dec 4, 2026: 31,685 contributions, 13,640 commits, 8,127 pull requests, 103 new repos</em></p></figcaption></figure>
+<hr />
+<h2>Reflections on the IDD stack</h2>
+<h3>First, why IDD and not OpenSpec, Spec Kit, BMAD or Superpowers</h3>
+<p>There are plenty of frameworks that do similar things. On GitHub, <a href="https://github.com/obra/superpowers">Superpowers</a> has about 335k stars, <a href="https://github.com/github/spec-kit">Spec Kit</a> 154k, <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> 77k and <a href="https://github.com/bmad-code-org/BMAD-METHOD">BMAD</a> 56k. They all try to get the agent to agree on intent before coding. They differ mostly in ceremony.</p>
+<p>I used to use OpenSpec. Then, as they added more things into it, I felt I needed a simpler version, aimed at the implementation step and built on plain GitHub issues. That’s where IDD comes from.</p>
+<h3>Second, a living skill set, not a static book</h3>
+<p>I’ve worked on it since March: improving, extending, shortening, and evaluating it for performance, token use and quality. Recent updates, from the <a href="https://github.com/luongnv89/idd/blob/main/CHANGELOG.md">IDD changelog</a>:</p>
+<ul>
+<li>
+<p>Claim labels on issues and PRs (<code>agent:working</code>), so several agents can work in parallel without stepping on each other. Here is the full life of one claim, on issue #986 in the asm repo: the agent adds <code>agent:working</code> when it starts, links the PR, pushes 6 commits, closes the issue, and removes the label when the work is done.</p>
+<figure><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/agent-working-label.jpg" alt="GitHub timeline of asm issue 986: agent:working added, PR 987 linked, 6 commits, issue closed, label removed" /><figcaption><p><em>GitHub timeline of asm issue 986: agent:working added, PR 987 linked, 6 commits, issue closed, label removed</em></p></figcaption></figure>
+</li>
+<li>
+<p>Durable progress, inspired by <a href="https://earendil.com/posts/pi-durable/">Pi Durable from Earendil</a>. Pi Durable saves a checkpoint at every step so a new process can continue the unfinished work. IDD applies the same idea: it checkpoints, then re-reads state from git and GitHub, not from a session transcript. So a run resumes after a crash or a compaction, even from a different agent or harness. The record sits inside <code>.git</code>, so that resume works per checkout. Here is a real one: I stopped work on issue #663 in Claude Code and opened the same repo in Devin. Devin found the progress record and offered to resume from step 4 of 5, QA cycle 4, on the existing branch with its 4 commits, instead of starting over.</p>
+<figure><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/resume-claude-code-to-devin.jpg" alt="A prompt offering to resume issue 663 from step 4 of 5 (QA, cycle 4) on the existing branch, or start fresh" /><figcaption><p><em>A prompt offering to resume issue 663 from step 4 of 5 (QA, cycle 4) on the existing branch, or start fresh</em></p></figcaption></figure>
+</li>
+<li>
+<p>A Self-Improve section at the end of every skill. After a run with you in the chat, the agent can propose one fix to the skill, and nothing changes without your yes. Unattended runs skip it. Yes, this is a simple form of recursive self-improvement for the IDD stack. My other skills end with the same section, and here is a real proposal from one of them: the agent spotted that the devops-pipeline skill’s Rust template had a broken pre-commit hook, proposed the exact one-line change, and left the skill alone until I said so.</p>
+<figure><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/self-improve-skill-fix.jpg" alt="An optional skill fix: the agent proposes a one-line change to the devops-pipeline Rust template and waits for a yes" /><figcaption><p><em>An optional skill fix: the agent proposes a one-line change to the devops-pipeline Rust template and waits for a yes</em></p></figcaption></figure>
+</li>
+</ul>
+<p>And yes, it will not stay forever at this version. I’ll keep improving it as I use it.</p>
+<h3>Third, do strong models still need skills?</h3>
+<p>It is true: models have improved a lot, and you can one-shot many things without any skill. I see that trend too. With lots of text and instructions you might make the model weaker and limit what it can do. IDD addresses this by keeping each skill lean, with a budget per skill.</p>
+<p>But there’s a balance. You don’t always work with expensive models, and IDD aims at the implementation step, where precise steps still matter, especially with weak models. I’ve been using the IDD stack with Qwen3.6 35B-A3B to build sleek-ui, and it was pretty ok. If you want to try local models yourself, my <a href="https://x.com/luongnv89/status/2044429396505669844">guide to running Claude Code and Codex with local models</a> walks through llama.cpp, Ollama, LM Studio and vLLM. And if you prefer free cloud models, here is <a href="https://x.com/luongnv89/status/2097437792007758032">how I use DeepSeek V4 Flash and GLM 5.3 Flash for free every day</a> with Claude Code, Codex or Pi.</p>
+<p>The most important part: clarify your intentions before you create the epic and issues. Then the rest is less ambiguous, and even a weak model handles clear work orders pretty well.</p>
+<hr />
+<h2>More skills I use every day</h2>
+<p>IDD is the factory floor, but it isn’t the only thing in my toolbox. My <a href="https://github.com/luongnv89/skills">luongnv89/skills</a> repo has many more skills I use every day, and asm installs any of them the same way. Two favorites:</p>
+<ul>
+<li><a href="https://github.com/luongnv89/skills/tree/main/skills/logo-designer">logo-designer</a>: generates SVG logos from your project’s context, with 7 brand variants, PNG exports and a page to compare them.</li>
+<li><a href="https://github.com/luongnv89/skills/tree/main/skills/cut-release">cut-release</a>: runs a release end to end: version bump everywhere, changelog, docs, tag, GitHub release and npm or PyPI publish.</li>
+</ul>
+<p>IDD uses them too. When other installed skills fit an issue, <code>/issue-resolver</code> offers them before it writes code:</p>
+<figure><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/issue-resolver-optional-skills.jpg" alt="/issue-resolver listing 4 installed skills that fit issue 584 and asking which ones to use" /><figcaption><p><em>/issue-resolver listing 4 installed skills that fit issue 584 and asking which ones to use</em></p></figcaption></figure>
+<p>Ask your agent: “Show me the skills in github.com/luongnv89/skills and install the ones that fit this project.”</p>
+<hr />
+<h2>Conclusion: where to go from here</h2>
+<p>So where to go from here? Six steps give you an AI software factory that runs for days. Memory and verification are built in, and humans stay in exactly where you choose.</p>
+<p>Set up your own AI software factory today. Tell your agent to build the app or service you need, and you’ll be amazed by how far a few simple markdown files take you.</p>
+<h2>Related reading</h2>
+<ul>
+<li><a href="https://x.com/luongnv89/status/2038386097563001284">How to Use gstack to Build a MVP Step by Step</a>: another skill-based path from a rough idea to a real MVP.</li>
+<li><a href="https://medium.com/@luongnv89/closing-the-gap-between-mvp-and-production-with-feature-dev-an-official-plugin-from-anthropic-444e2f00a0ad">Closing the Gap Between MVP and Production with feature-dev</a>: tests, CI/CD and docs once the MVP works.</li>
+</ul>
+<p>More of my articles: <a href="https://luongnv.com/#blog">luongnv.com</a>.</p>
+<hr />
+<h2>References</h2>
+<ul>
+<li><a href="https://luongnv.com/idd/">IDD Stack website</a></li>
+<li><a href="https://github.com/luongnv89/idd/blob/main/docs/config-schema.md">IDD Stack configuration reference</a></li>
+<li><a href="https://github.com/luongnv89/idd">luongnv89/idd on GitHub</a></li>
+<li><a href="https://github.com/luongnv89/idd/blob/main/CHANGELOG.md">IDD Stack changelog</a></li>
+<li><a href="https://github.com/luongnv89/asm">asm, the agent skill manager</a></li>
+<li><a href="https://github.com/luongnv89/skills">luongnv89/skills (idea-validator)</a></li>
+<li><a href="https://earendil.com/posts/pi-durable/">Pi Durable, Earendil</a></li>
+<li><a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a></li>
+<li><a href="https://github.com/github/spec-kit">Spec Kit</a></li>
+<li><a href="https://github.com/bmad-code-org/BMAD-METHOD">BMAD Method</a></li>
+<li><a href="https://github.com/obra/superpowers">Superpowers</a></li>
+<li><a href="https://github.com/luongnv89/devstats-cli">devstats-cli</a></li>
+<li><a href="https://x.com/luongnv89/status/2044429396505669844">How to Run Claude Code &amp; Codex with Local Models via llama.cpp, Ollama, LM Studio, and vLLM (2026)</a></li>
+<li><a href="https://x.com/luongnv89/status/2097437792007758032">How I Use DeepSeek V4 Flash and GLM 5.3 Flash for Free (Every Day)</a></li>
+</ul>
+<!-- post-body:end -->
+  </article>
+</main>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+</body>
+</html>
