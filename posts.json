@@ -1,5 +1,14 @@
 [
   {
+    "slug": "ai-software-factory-setup",
+    "title": "Build Your Own AI Software Factory in 6 Steps, No Coding",
+    "description": "Set up your own AI software factory in 6 steps with a coding agent, asm and the IDD stack. No coding needed. Copy the prompts and start building today.",
+    "date": "2026-12-08",
+    "url": "https://luongnv.com/posts/ai-software-factory-setup/",
+    "image": "https://luongnv.com/posts/ai-software-factory-setup/assets/autopilot-epic-272-173h.jpg",
+    "source": "2026-12-03-own-software-factory-ai-agents"
+  },
+  {
     "slug": "run-claude-code-codex-local-gemma4",
     "title": "Claude Code + Codex with Local Gemma 4 or Qwen3.5 27B via llamacpp, Ollama, LM Studio & vLLM: Full Setup Guide 2026",
     "description": "",
