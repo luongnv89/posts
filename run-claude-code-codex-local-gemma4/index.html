@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Code + Codex with Local Gemma 4 or Qwen3.5 27B via llamacpp, Ollama, LM Studio &amp; vLLM: Full Setup Guide 2026</title>
+  <link rel="canonical" href="https://luongnv.com/posts/run-claude-code-codex-local-gemma4/">
+  <meta name="description" content="">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Claude Code + Codex with Local Gemma 4 or Qwen3.5 27B via llamacpp, Ollama, LM Studio &amp; vLLM: Full Setup Guide 2026">
+  <meta property="og:description" content="">
+  <meta property="og:url" content="https://luongnv.com/posts/run-claude-code-codex-local-gemma4/">
+  <meta property="og:site_name" content="Luong Nguyen · Posts">
+  <meta property="article:published_time" content="2026-04-03">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Claude Code + Codex with Local Gemma 4 or Qwen3.5 27B via llamacpp, Ollama, LM Studio &amp; vLLM: Full Setup Guide 2026">
+  <meta name="twitter:description" content="">
+  <meta name="author" content="Luong Nguyen">
+  <link rel="alternate" type="application/rss+xml" title="Luong Nguyen · Posts" href="https://luongnv.com/posts/feed.xml">
+  <link rel="stylesheet" href="https://luongnv.com/posts/style.css">
+</head>
+<body>
+<main>
+  <nav class="site"><a href="https://luongnv.com/posts/">Luong Nguyen · Posts</a></nav>
+  <article>
+<!-- post-body:start -->
+<!--
+meta-description: Learn how to run Claude Code locally with free Gemma 4 or Qwen3.5 27B models using llamacpp, Ollama, LM Studio, or vLLM. Full setup guide with copy-paste commands — start saving today.
+-->
+<h1>Claude Code + Codex with Local Gemma 4 or Qwen3.5 27B via llamacpp, Ollama, LM Studio &amp; vLLM: Full Setup Guide 2026</h1>
+<p>Claude Code and Codex CLI can run against any OpenAI-compatible local server — so you can swap in a free Gemma 4 or Qwen3.5 27B model and keep your agentic workflows running without API costs or rate limits. This guide walks through the full setup using four inference engines: llamacpp, Ollama, LM Studio, and vLLM.</p>
+<hr />
+<h2>Why Go Local?</h2>
+<p><strong>1. Token costs compound fast with agents.</strong> An agentic coding session burns 10–50× more tokens than a plain chat interaction. Every tool call, every file read, every test iteration adds up, and monthly bills follow.</p>
+<p><strong>2. Rate limits break long-running sessions.</strong> Claude Code and Codex CLI are built for multi-step, stateful workflows. A hard rate limit mid-session can corrupt context and force a restart from scratch.</p>
+<p><strong>3. Vendor risk is real.</strong> Pricing changes, API outages, and policy updates are outside your control. Owning your inference stack insulates you from all three.</p>
+<p><strong>4. Local models are good enough now.</strong> Gemma 4 26B, released this week, hits 77.1% on LiveCodeBench v6. Qwen3.5 27B, released February 2026, reaches 80.7%. Both run on consumer hardware and handle production coding tasks.</p>
+<blockquote>
+<p>Ahmad Osman (<a href="https://x.com/TheAhmadOsman/status/2037243692851835051">@TheAhmadOsman</a>) called Qwen3.5 27B “the release of 2026 so far” — an agentic model that delivers Claude Sonnet 4.6 quality at home on a single RTX 5090.</p>
+</blockquote>
+<p>I use Claude Code and Codex CLI daily. OpenCode, Pico, and Droid follow similar patterns and most of this applies to them too, but I’ll stick to the two I know.</p>
+<hr />
+<h2>The Models We’re Testing</h2>
+<p>Two recent Apache 2.0 releases are used throughout this guide: <strong>Gemma 4 26B A4B</strong> (Google, April 2026 — MoE with 3.8B active params, 256K context, 77.1% LiveCodeBench v6) and <strong>Qwen3.5 27B</strong> (Alibaba, February 2026 — hybrid Gated DeltaNet + sparse MoE, 256K native context, 80.7% LiveCodeBench v6). Both support native tool calling and fit on consumer hardware at Q4_K_M (~17 GB). Pick Gemma 4 for speed, Qwen3.5 for benchmark quality — the setup steps below work for either.</p>
+<hr />
+<h2>Step 0: Find the Right Variant with llmfit</h2>
+<p>Before downloading a 17 GB model only to watch it OOM your machine, run <a href="https://github.com/AlexsJones/llmfit">llmfit</a> first. It’s a hardware-aware model scorer with 23k+ GitHub stars, written in Rust. It works equally well for both Gemma 4 and Qwen3.5 27B.</p>
+<h3>Install</h3>
+<p><strong>macOS:</strong></p>
+<pre><code class="language-bash">brew install llmfit
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> llmfit 0.8.6 (installed via <code>brew install llmfit</code> on macOS Sequoia 15, Apple M1 Max)</p>
+<pre><code>llmfit 0.8.5 is already installed but outdated (so it will be upgraded).
+==&gt; Upgrading llmfit
+  0.8.5 -&gt; 0.8.6
+==&gt; Pouring llmfit--0.8.6.arm64_tahoe.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/llmfit/0.8.6: 7 files, 7.3MB
+</code></pre>
+</blockquote>
+<p><strong>Linux / any platform:</strong></p>
+<pre><code class="language-bash">curl -fsSL https://llmfit.axjns.dev/install.sh | sh
+</code></pre>
+<h3>Basic Usage</h3>
+<pre><code class="language-bash"># Interactive TUI — shows all models ranked for your hardware
+llmfit
+
+# Top 5 recommendations for coding use cases
+llmfit recommend --use-case coding --limit 5
+
+# Check a specific model against your hardware (requires --context flag)
+llmfit plan --context 65536 &quot;gemma4&quot;
+llmfit plan --context 65536 &quot;qwen3.5-27b&quot;
+
+# Filter to a specific runtime (valid: mlx, llamacpp, vllm)
+llmfit recommend --use-case coding --force-runtime mlx --limit 5
+</code></pre>
+<blockquote>
+<p><strong>Note (llmfit 0.8.6):</strong> Two CLI changes from what you might expect:</p>
+<ul>
+<li><code>llmfit plan</code> <strong>requires</strong> a <code>--context &lt;TOKENS&gt;</code> argument — bare <code>llmfit plan &quot;model-name&quot;</code> returns an error.</li>
+<li><code>--force-runtime</code> accepts <code>mlx</code>, <code>llamacpp</code>, or <code>vllm</code> only — <code>ollama</code> is <strong>not</strong> a valid option.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>Tested output</strong> on Apple M1 Max (32 GB unified memory), <code>llmfit recommend --use-case coding --limit 5</code>:</p>
+<pre><code>Top result: Qwen/Qwen3-Coder-30B-A3B-Instruct
+  fit_level: &quot;Perfect&quot;
+  estimated_tps: 131.8
+  memory_required_gb: 15.6 / 32.0 available
+  runtime: MLX
+  score: 95.9 (quality: 92, fit: 99, speed: 100, context: 100)
+</code></pre>
+<p>Gemma 4 26B similarly scores <strong>Perfect</strong> on 32 GB unified memory.</p>
+</blockquote>
+<p>llmfit scores each model across four dimensions: Quality, Speed, Fit (memory utilization), and Context window. It returns one of four fit levels:</p>
+<ul>
+<li><strong>Perfect</strong> — loads comfortably, leaves room for the OS and KV cache</li>
+<li><strong>Good</strong> — loads fine with standard quantization</li>
+<li><strong>Marginal</strong> — may require lower quant or swap</li>
+<li><strong>Too Tight</strong> — skip it for this machine</li>
+</ul>
+<p>Use <code>--force-runtime llamacpp|mlx|vllm</code> to match your chosen engine. If <code>llmfit plan --context 65536 &quot;gemma4&quot;</code> or <code>llmfit plan --context 65536 &quot;qwen3.5-27b&quot;</code> comes back as Good or Perfect, you’re ready to proceed.</p>
+<hr />
+<h2>Step 1: Install Claude Code &amp; Codex CLI</h2>
+<p><strong>Claude Code:</strong></p>
+<pre><code class="language-bash">npm install -g @anthropic-ai/claude-code
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> Claude Code 2.1.91 on Node.js v25.3.0 / npm 11.7.0</p>
+<pre><code>added 3 packages in 911ms
+$ claude --version
+2.1.91 (Claude Code)
+</code></pre>
+</blockquote>
+<p><strong>Codex CLI:</strong></p>
+<pre><code class="language-bash">npm install -g @openai/codex
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> Codex CLI 0.118.0</p>
+<pre><code>added 1 package in 1s
+$ codex --version
+codex-cli 0.118.0
+</code></pre>
+</blockquote>
+<p>Both need Node.js 18+. (Tested on Node.js v25.3.0 — any 18+ release works.)</p>
+<p>Both require a model with at least 64K context window for reliable agentic use (<a href="https://docs.ollama.com/integrations/claude-code">Ollama Claude Code docs</a>, <a href="https://docs.ollama.com/integrations/codex">Ollama Codex docs</a>).</p>
+<hr />
+<h2>Step 2: Pick Your Inference Engine</h2>
+<p>I’ll cover all four engines below. Each section has the same structure: Install → Get Model → Start Server → Connect Claude Code → Connect Codex → Tips.</p>
+<p>If you want to skip to the decision tree, jump to <a href="#which-engine-should-you-use">Which Engine Should You Use?</a>.</p>
+<hr />
+<h2>5.1 llama.cpp — Maximum Control</h2>
+<p>llama.cpp gives you the most tuning knobs. It’s the engine powering LM Studio and Ollama under the hood, but running it directly lets you squeeze every bit of performance from your hardware. See <a href="https://unsloth.ai/docs/basics/claude-code">Unsloth’s llama.cpp + Claude Code guide</a> for the full reference.</p>
+<h3>Install</h3>
+<p><strong>macOS (Homebrew):</strong></p>
+<pre><code class="language-bash">brew install llama.cpp
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> llama.cpp build 8640 (via Homebrew on macOS Sequoia 15, Apple M1 Max)</p>
+<pre><code>==&gt; Installing llama.cpp
+==&gt; Pouring llama.cpp--8640.arm64_tahoe.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/llama.cpp/8640: 61 files, 145.8MB
+$ llama-server --version
+# Metal backend loaded automatically on Apple Silicon
+ggml_metal_device_init: tensor API disabled for pre-M5 and pre-A19 devices
+ggml_metal_library_init: using embedded metal library
+</code></pre>
+</blockquote>
+<p><strong>Linux / NVIDIA GPU (build from source):</strong></p>
+<pre><code class="language-bash">git clone https://github.com/ggerganov/llama.cpp &amp;&amp; cd llama.cpp
+cmake -B build -DGGML_CUDA=ON
+cmake --build build -j$(nproc)
+</code></pre>
+<p><strong>macOS (build from source, Metal on by default):</strong></p>
+<pre><code class="language-bash">git clone https://github.com/ggerganov/llama.cpp &amp;&amp; cd llama.cpp
+cmake -B build -DGGML_METAL=ON
+cmake --build build -j$(nproc)
+</code></pre>
+<h3>Install the Hugging Face CLI</h3>
+<p>The CLI is now <code>hf</code> (the legacy <code>huggingface-cli</code> name still works but is being phased out, per the <a href="https://huggingface.co/docs/huggingface_hub/guides/cli">official docs</a>). Three install options:</p>
+<p><strong>Standalone installer (recommended — no Python needed):</strong></p>
+<pre><code class="language-bash"># macOS / Linux
+curl -LsSf https://hf.co/cli/install.sh | bash
+
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c &quot;irm https://hf.co/cli/install.ps1 | iex&quot;
+</code></pre>
+<p><strong>Homebrew (macOS):</strong></p>
+<pre><code class="language-bash">brew install huggingface-cli
+</code></pre>
+<p><strong>pip (if you already have a Python env):</strong></p>
+<pre><code class="language-bash">pip install -U &quot;huggingface_hub&quot;
+</code></pre>
+<p>Verify:</p>
+<pre><code class="language-bash">hf --version
+</code></pre>
+<h3>Get Gemma 4</h3>
+<pre><code class="language-bash">hf download ggml-org/gemma-4-26b-a4b-it-GGUF \
+  --include &quot;gemma-4-26B-A4B-it-Q4_K_M.gguf&quot; \
+  --local-dir ./models/
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> huggingface_hub 1.9.0 (<code>hf</code> CLI), macOS Apple Silicon.</p>
+<p>⚠️ <strong>Filename case matters.</strong> The <code>--include</code> pattern is <strong>case-sensitive</strong>. The actual file on HuggingFace is <code>gemma-4-26B-A4B-it-Q4_K_M.gguf</code> (capital B and A). Using lowercase <code>gemma-4-26b-a4b-it-Q4_K_M.gguf</code> matches nothing and the download silently completes with 0 files. Copy the filename exactly as shown above.</p>
+<p>All GGUF files available in <code>ggml-org/gemma-4-26b-a4b-it-GGUF</code>:</p>
+<pre><code>gemma-4-26B-A4B-it-Q4_K_M.gguf   ← recommended (best quality/size balance)
+gemma-4-26B-A4B-it-Q8_0.gguf     ← higher quality, ~2× larger
+gemma-4-26B-A4B-it-f16.gguf      ← full precision, largest
+mmproj-gemma-4-26B-A4B-it-f16.gguf ← multimodal projector (vision)
+</code></pre>
+<p>Note: the legacy <code>huggingface-cli download ...</code> command still works identically if you have older scripts.</p>
+</blockquote>
+<h3>Start Server</h3>
+<p><strong>Option A — from a local file</strong> (after running <code>hf download</code> above):</p>
+<pre><code class="language-bash">llama-server \
+  --model ./models/gemma-4-26b-a4b-it-Q4_K_M.gguf \
+  --alias gemma4 \
+  --port 8001 \
+  --ctx-size 131072 \
+  --flash-attn on \
+  --fit on \
+  --cache-type-k q8_0 \
+  --cache-type-v q8_0
+</code></pre>
+<p><strong>Option B — direct from HuggingFace</strong> (skip the separate download step; <code>llama-server</code> fetches and caches the GGUF on first run):</p>
+<pre><code class="language-bash">llama-server -hf unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:Q4_K_M --jinja \
+  --alias qwen3-coder \
+  --port 8001 \
+  --ctx-size 131072 \
+  --flash-attn on \
+  --cache-type-k q8_0 \
+  --cache-type-v q8_0
+</code></pre>
+<p>The <code>-hf &lt;repo&gt;:&lt;quant&gt;</code> shorthand accepts a HuggingFace repo and a quantization tag, auto-selecting the matching GGUF file. <code>--jinja</code> enables the model’s bundled Jinja chat template (required for correct tool-call formatting on Qwen-family models). The same pattern works for Gemma 4: <code>-hf ggml-org/gemma-4-26b-a4b-it-GGUF:Q4_K_M</code>.</p>
+<blockquote>
+<p><strong>Tested flags</strong> (llama.cpp build 8640, macOS Apple Silicon):
+All flags above are valid long-form names confirmed with <code>llama-server --help</code>:</p>
+<ul>
+<li><code>-hf &lt;user&gt;/&lt;repo&gt;[:quant]</code> — fetch GGUF directly from HuggingFace; cached under <code>~/.cache/llama.cpp/</code></li>
+<li><code>--jinja</code> — use the GGUF’s embedded Jinja chat template (needed for proper tool-call parsing)</li>
+<li><code>--flash-attn [on|off|auto]</code> — Flash Attention (default: <code>auto</code>, short form <code>-fa</code>)</li>
+<li><code>--fit [on|off]</code> — auto-adjust to fit device memory (default: <code>on</code>, short form <code>-fit</code>)</li>
+<li><code>--cache-type-k TYPE</code> — KV cache type for K (short form <code>-ctk</code>); valid: <code>f32 f16 bf16 q8_0 q4_0 q4_1 iq4_nl q5_0 q5_1</code></li>
+<li><code>--cache-type-v TYPE</code> — KV cache type for V (short form <code>-ctv</code>)</li>
+<li><code>--alias STRING</code> — set model name alias (short form <code>-a</code>)</li>
+</ul>
+<p>Note: <code>--fit on</code> is redundant since <code>on</code> is the default — you can omit it. Metal GPU is loaded automatically on Apple Silicon (no extra flag needed). For gated or private repos, run <code>hf auth login</code> first — <code>llama-server -hf</code> reuses the same token.</p>
+</blockquote>
+<h3>Connect Claude Code</h3>
+<pre><code class="language-bash">export ANTHROPIC_BASE_URL=&quot;http://localhost:8001&quot;
+export ANTHROPIC_API_KEY=&quot;sk-local&quot;
+claude --model gemma4
+</code></pre>
+<blockquote>
+<p><strong>Note:</strong> The same connection pattern as Ollama applies — <code>ANTHROPIC_API_KEY</code> can be any non-empty string when pointing at a local server. Claude Code uses <code>ANTHROPIC_BASE_URL</code> to route requests; the key is only validated server-side, and llama.cpp ignores it.</p>
+</blockquote>
+<blockquote>
+<p>⚠️ <strong>KV Cache Bug — Read This First</strong></p>
+<p>Claude Code injects a “Claude Code Attribution” header into every request. This header invalidates the KV cache in llama.cpp, making inference up to <strong>90% slower</strong> (<a href="https://unsloth.ai/docs/basics/claude-code">source</a>). The fix is to add this to <code>~/.claude/settings.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;env&quot;: {
+    &quot;CLAUDE_CODE_ATTRIBUTION_HEADER&quot;: &quot;0&quot;
+  }
+}
+</code></pre>
+<p><strong>Critical:</strong> <code>export CLAUDE_CODE_ATTRIBUTION_HEADER=0</code> in your shell does NOT work — Claude Code ignores it when routing through <code>ANTHROPIC_BASE_URL</code>. It must live in <code>settings.json</code>. This is the #1 gotcha for new users.</p>
+<p><strong>Tested</strong> (Claude Code 2.1.91): Setting <code>CLAUDE_CODE_ATTRIBUTION_HEADER=0</code> as a shell env var caused Claude Code to fall back to cloud routing (tried to use <code>claude-sonnet-4-6</code> instead of the local model). The <code>settings.json</code> env block is the only reliable place for this key.</p>
+</blockquote>
+<h3>Connect Codex</h3>
+<p>Add to <code>~/.codex/config.toml</code>:</p>
+<pre><code class="language-toml">[model_providers.llama_cpp]
+name = &quot;llama_cpp&quot;
+base_url = &quot;http://localhost:8001/v1&quot;
+wire_api = &quot;responses&quot;
+
+[profiles.local]
+model = &quot;gemma4&quot;
+model_provider = &quot;llama_cpp&quot;
+</code></pre>
+<p>Run Codex:</p>
+<pre><code class="language-bash">codex --oss -m gemma4 -c model_provider=llama_cpp
+</code></pre>
+<blockquote>
+<p><strong>Tested (Codex CLI 0.118.0):</strong> The <code>-c key=value</code> flag overrides config.toml values inline — no need to edit the file for quick tests. Values are parsed as TOML; strings must be quoted: <code>-c model_provider=\&quot;llama_cpp\&quot;</code> in some shells.</p>
+<p><strong>Note:</strong> <code>wire_api = &quot;responses&quot;</code> is required — not <code>&quot;chat&quot;</code>. OpenAI is removing Chat Completions support from Codex (<a href="https://unsloth.ai/docs/basics/codex">Unsloth Codex guide</a>). If you set the wrong wire_api, Codex will silently fail or return malformed responses.</p>
+</blockquote>
+<h3>MLX Option (Apple Silicon)</h3>
+<p>Replace <code>llama-server</code> with the MLX server. Use it via Ollama or LM Studio for simplicity — raw <code>mlx_lm</code> requires extra setup. If you want raw mlx_lm anyway:</p>
+<pre><code class="language-bash">pip install mlx-lm
+mlx_lm.server --model mlx-community/gemma-4-26b-a4b-it-4bit --port 8080
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> mlx-lm 0.31.1 installs cleanly on macOS Apple Silicon:</p>
+<pre><code>$ pip install mlx-lm
+Successfully installed mlx-0.31.1 mlx-lm-0.31.1 transformers-5.5.0 safetensors-0.7.0 tokenizers-0.22.2 ...
+</code></pre>
+<p>The <code>mlx-community/gemma-4-26b-a4b-it-4bit</code> repo exists on HuggingFace and contains safetensors weights (the correct format for MLX — not GGUF). <code>mlx_lm.server</code> auto-downloads from HuggingFace on first run.</p>
+<p>⚠️ <strong>Port:</strong> <code>mlx_lm.server</code> defaults to <strong>8080</strong> (not 8001). Use <code>--port 8001</code> to match the llama.cpp port, or update <code>ANTHROPIC_BASE_URL</code> accordingly.</p>
+</blockquote>
+<p>Then connect Claude Code:</p>
+<pre><code class="language-bash">export ANTHROPIC_BASE_URL=&quot;http://localhost:8080&quot;
+export ANTHROPIC_API_KEY=&quot;sk-local&quot;
+claude --model mlx-community/gemma-4-26b-a4b-it-4bit
+</code></pre>
+<h3>Tips</h3>
+<ul>
+<li>
+<p><code>--cache-type-k q8_0</code> saves VRAM; avoid <code>f16</code> KV cache — it can degrade accuracy for some models (<a href="https://unsloth.ai/docs/basics/claude-code">Unsloth guide</a>)</p>
+</li>
+<li>
+<p><code>--fit on</code> auto-adjusts batch size to stay within your VRAM budget</p>
+</li>
+<li>
+<p>For Apple Silicon, Metal is on by default — remove <code>-DGGML_CUDA=ON</code> from the build command</p>
+</li>
+<li>
+<p>Do not enable thinking mode for agentic coding: <code>--chat-template-kwargs '{&quot;enable_thinking&quot;: false}'</code> — thinking adds latency without improving tool-call accuracy (<a href="https://unsloth.ai/docs/basics/codex">Unsloth Codex guide</a>)</p>
+<blockquote>
+<p><strong>Tested</strong> (llama.cpp build 8640): <code>--chat-template-kwargs</code> accepts a JSON object string. Exact syntax confirmed: <code>--chat-template-kwargs '{&quot;enable_thinking&quot;: false}'</code>. The flag also accepts env var <code>LLAMA_CHAT_TEMPLATE_KWARGS</code>.</p>
+</blockquote>
+</li>
+</ul>
+<hr />
+<h2>5.2 Ollama — Easiest Path</h2>
+<p>Ollama is the fastest way to get running. One command to pull the model, one command to launch the agent. I recommend this path for anyone who just wants something working today. See the official <a href="https://docs.ollama.com/integrations/claude-code">Ollama Claude Code</a> and <a href="https://docs.ollama.com/integrations/codex">Ollama Codex</a> integration docs.</p>
+<h3>Install</h3>
+<p><strong>Linux:</strong></p>
+<pre><code class="language-bash">curl -fsSL https://ollama.com/install.sh | sh
+</code></pre>
+<p><strong>macOS:</strong></p>
+<pre><code class="language-bash">brew install ollama
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> Ollama 0.20.0 on macOS Sequoia 15, Apple M1 Max</p>
+<pre><code>==&gt; Installing ollama
+==&gt; Pouring ollama--0.20.0.arm64_tahoe.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/ollama/0.20.0: 8 files, 36.5MB
+
+To start ollama now and restart at login:
+  brew services start ollama
+Or run manually:
+  OLLAMA_FLASH_ATTENTION=&quot;1&quot; OLLAMA_KV_CACHE_TYPE=&quot;q8_0&quot; /opt/homebrew/opt/ollama/bin/ollama serve
+
+$ ollama --version
+ollama version is 0.20.0
+</code></pre>
+<p><strong>Tip:</strong> Homebrew installs Ollama with MLX dependencies (<code>mlx 0.31.1</code>, <code>mlx-c 0.6.0</code>) on Apple Silicon — Metal/MLX acceleration is automatic.</p>
+</blockquote>
+<h3>Get a Model</h3>
+<p><strong>Gemma 4 26B (recommended for speed):</strong></p>
+<pre><code class="language-bash">ollama pull gemma4:26b
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> Ollama downloads the model (17–18 GB for the 26B A4B variant) and handles GGUF configuration automatically.</p>
+<pre><code>pulling manifest ✓
+pulling 7121486771cb:   0% ▕▏ 2.9 MB/ 17 GB
+</code></pre>
+<p>Download takes 10–40 minutes depending on connection speed. Coffee time.</p>
+</blockquote>
+<p><strong>Qwen3.5 27B (alternative — higher benchmark scores):</strong></p>
+<pre><code class="language-bash">ollama pull qwen3.5:27b
+</code></pre>
+<blockquote>
+<p>Downloads ~17 GB (Q4_K_M). Context: 256K. Once pulled, swap the model name in every command below: replace <code>gemma4:26b</code> with <code>qwen3.5:27b</code>.</p>
+</blockquote>
+<h3>Start Server</h3>
+<p>Ollama runs as a background service — no manual server start needed. It starts automatically after install and on system boot.</p>
+<h3>Connect Claude Code</h3>
+<p><strong>One-liner (recommended):</strong></p>
+<pre><code class="language-bash">ollama launch claude --model gemma4:26b
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> <code>ollama launch</code> is a real subcommand in Ollama 0.20.0. Supported integrations: <code>claude</code>, <code>codex</code>, <code>cline</code>, <code>droid</code>, <code>opencode</code>, <code>vscode</code>. Flags: <code>--model &lt;model&gt;</code>, <code>--yes</code> (skip confirmation), <code>--config</code> (configure without launching).</p>
+</blockquote>
+<p><strong>Or set environment variables manually:</strong></p>
+<pre><code class="language-bash">export ANTHROPIC_BASE_URL=&quot;http://localhost:11434&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;ollama&quot;
+export ANTHROPIC_API_KEY=&quot;&quot;
+claude --model gemma4:26b
+</code></pre>
+<blockquote>
+<p><strong>Tested</strong> (Claude Code 2.1.91 → Ollama 0.20.0, Apple M1 Max):</p>
+<pre><code>$ ANTHROPIC_BASE_URL=&quot;http://localhost:11434&quot; \
+  ANTHROPIC_AUTH_TOKEN=&quot;ollama&quot; \
+  ANTHROPIC_API_KEY=&quot;&quot; \
+  claude --model gpt-oss:20b -p &quot;reply with exactly: connection-ok&quot;
+connection-ok
+</code></pre>
+<p>✅ Connection confirmed. Ollama’s Anthropic-compatible endpoint at <code>/v1/messages</code> returns valid responses. No auth header is required by Ollama but <code>ANTHROPIC_AUTH_TOKEN</code> prevents Claude Code from trying to use its own cloud credentials.</p>
+</blockquote>
+<p>Ollama exposes an Anthropic-compatible API, so Claude Code connects with no adapter needed (<a href="https://docs.ollama.com/integrations/claude-code">Ollama Claude Code docs</a>).</p>
+<h3>Connect Codex</h3>
+<p><strong>One-liner (recommended):</strong></p>
+<pre><code class="language-bash">ollama launch codex --model gemma4:26b
+</code></pre>
+<p><strong>Or via <code>~/.codex/config.toml</code></strong> (preferred — avoids the deprecated <code>OPENAI_BASE_URL</code> env var):</p>
+<pre><code class="language-toml">[model_providers.ollama]
+name = &quot;ollama&quot;
+base_url = &quot;http://localhost:11434/v1&quot;
+wire_api = &quot;responses&quot;
+
+[profiles.local-ollama]
+model = &quot;gemma4:26b&quot;
+model_provider = &quot;ollama&quot;
+</code></pre>
+<p>Run:</p>
+<pre><code class="language-bash">OPENAI_API_KEY=&quot;ollama&quot; codex --oss --local-provider ollama -m gemma4:26b
+</code></pre>
+<blockquote>
+<p><strong>Tested</strong> (Codex CLI 0.118.0 → Ollama 0.20.0, Apple M1 Max):</p>
+<pre><code>$ OPENAI_API_KEY=&quot;ollama&quot; \
+  codex -c 'openai_base_url=&quot;http://localhost:11434/v1&quot;' \
+  -c 'model=&quot;gpt-oss:20b&quot;' \
+  exec &quot;say: codex-ollama-ok&quot;
+codex-ollama-ok
+tokens used: 9,383
+</code></pre>
+<p>✅ Connection confirmed. Codex first attempts a WebSocket connection to <code>/v1/responses</code> — Ollama doesn’t support WebSocket, so Codex retries with HTTP and succeeds. You’ll see a few <code>ERROR: Reconnecting</code> lines in the output; these are harmless and the command completes normally.</p>
+<p>⚠️ <code>OPENAI_BASE_URL</code> as an env var is <strong>deprecated</strong> in Codex 0.118.0. Use <code>openai_base_url</code> in <code>config.toml</code> or the <code>-c</code> override flag instead.</p>
+</blockquote>
+<h3>MLX Option (Apple Silicon)</h3>
+<p>On Mac, Ollama automatically uses Metal/MLX for Apple Silicon. No extra configuration needed — <code>ollama pull gemma4:26b</code> will select the right backend.</p>
+<blockquote>
+<p><strong>Note:</strong> As of April 2026, <code>gemma4:26b-mlx</code> is not a confirmed separate tag on the Ollama registry. <code>ollama pull gemma4:26b</code> is sufficient — Ollama detects Apple Silicon and uses its MLX-enabled runtime automatically.</p>
+</blockquote>
+<h3>Tips</h3>
+<ul>
+<li>
+<p>Set context window explicitly — Ollama’s default is often 2048 tokens, which is far too small for agentic use. Create a <code>Modelfile</code>:</p>
+<pre><code>FROM gemma4:26b
+PARAMETER num_ctx 65536
+</code></pre>
+<p>Then build it as a named model:</p>
+<pre><code class="language-bash">ollama create gemma4-65k -f Modelfile
+</code></pre>
+<blockquote>
+<p><strong>Tested</strong> (<code>ollama create</code> on Ollama 0.20.0): Works immediately. Verified with <code>ollama show gemma4-65k --parameters</code>:</p>
+<pre><code>num_ctx    65536
+</code></pre>
+<p>The Homebrew install shows recommended env vars for best performance: <code>OLLAMA_FLASH_ATTENTION=&quot;1&quot; OLLAMA_KV_CACHE_TYPE=&quot;q8_0&quot;</code> — add these to your shell or <code>brew services</code> environment.</p>
+</blockquote>
+</li>
+<li>
+<p>Use each model’s recommended sampling params for best results. Add them to your Modelfile:</p>
+<p><strong>Gemma 4:</strong></p>
+<pre><code>FROM gemma4:26b
+PARAMETER num_ctx 65536
+PARAMETER temperature 1.0
+PARAMETER top_p 0.95
+PARAMETER top_k 64
+</code></pre>
+<p><strong>Qwen3.5 27B (non-thinking mode for agentic use):</strong></p>
+<pre><code>FROM qwen3.5:27b
+PARAMETER num_ctx 65536
+PARAMETER temperature 0.7
+PARAMETER top_p 0.8
+PARAMETER top_k 20
+SYSTEM &quot;/no_think&quot;
+</code></pre>
+<blockquote>
+<p><strong>Note (Qwen3.5):</strong> The <code>/no_think</code> system prompt disables the model’s reasoning chain for agentic loops. Thinking mode adds latency without improving tool-call accuracy — same advice as for Gemma 4.</p>
+</blockquote>
+<blockquote>
+<p><strong>Tested</strong> (Ollama 0.20.0): All four <code>PARAMETER</code> names are valid. <code>ollama show --parameters</code> confirms they are stored and applied correctly.</p>
+</blockquote>
+</li>
+<li>
+<p>Minimum 64K context is required for Claude Code and Codex CLI to function reliably (<a href="https://docs.ollama.com/integrations/claude-code">Claude Code docs</a>, <a href="https://docs.ollama.com/integrations/codex">Codex docs</a>)</p>
+</li>
+</ul>
+<hr />
+<h2>5.3 LM Studio — Best GUI, Great for Mac</h2>
+<p>LM Studio is the right choice if you want a point-and-click interface, or if you’re on a Mac and want MLX automatically without any command-line model management. See the <a href="https://lmstudio.ai/blog/claudecode">LM Studio Claude Code blog post</a> and <a href="https://lmstudio.ai/docs/integrations/codex">LM Studio Codex integration docs</a>.</p>
+<h3>Install</h3>
+<p><strong>macOS:</strong></p>
+<pre><code class="language-bash">brew install --cask lm-studio
+</code></pre>
+<blockquote>
+<p><strong>Tested:</strong> LM Studio 0.4.1 on macOS Sequoia 15, Apple M1 Max.</p>
+<p>Note: The Homebrew cask is <code>lm-studio</code> (with hyphen), <strong>not</strong> <code>lmstudio</code> — <code>brew install --cask lmstudio</code> will fail with “No Cask with this name exists.” Use <code>lm-studio</code>.</p>
+<pre><code>$ brew install --cask lm-studio
+==&gt; Installing Cask lm-studio
+🍺  LM Studio 0.4.1 installed to /Applications/LM Studio.app
+</code></pre>
+</blockquote>
+<p><strong>Windows / Linux:</strong> Download the installer from <a href="https://lmstudio.ai">lmstudio.ai</a>.</p>
+<h3>Get a Model</h3>
+<p><strong>Gemma 4 26B:</strong></p>
+<p><strong>GUI:</strong> Open LM Studio → search “gemma-4” in the model browser → select <strong>26B A4B</strong> (GGUF for any platform, MLX for Apple Silicon) → click Download. The model browser shows download sizes: 17 GB for the 26B A4B GGUF (<a href="https://lmstudio.ai/models/gemma-4">LM Studio Gemma 4 page</a>).</p>
+<p><strong>CLI (lms get):</strong></p>
+<pre><code class="language-bash"># GGUF (any platform)
+lms get &quot;gemma-4-26b&quot; --gguf
+
+# MLX (Apple Silicon — faster inference on M-series)
+lms get &quot;gemma-4-26b&quot; --mlx
+</code></pre>
+<p><strong>Qwen3.5 27B:</strong></p>
+<p><strong>GUI:</strong> Search “qwen3.5-27b” in the LM Studio model browser → select Q4_K_M GGUF (~16.7 GB) → click Download.</p>
+<p><strong>CLI:</strong></p>
+<pre><code class="language-bash">lms get qwen/qwen3.5-27b
+</code></pre>
+<blockquote>
+<p><strong>Tested</strong> (<code>lms get</code>, LM Studio 0.4.1, macOS Apple Silicon):</p>
+<p><code>lms get &quot;gemma-4-26b&quot; --limit 5</code> shows an interactive picker with these options:</p>
+<pre><code>❯ google/gemma-4-26b-a4b
+  lmstudio-community/gemma-4-26B-A4B-it-GGUF
+  unsloth/gemma-4-26B-A4B-it-GGUF
+  ggml-org/gemma-4-26B-A4B-it-GGUF
+  mlx-community/gemma-4-26b-a4b-it-4bit
+  bartowski/google_gemma-4-26B-A4B-it-GGUF
+</code></pre>
+<p>Add <code>--yes</code> to auto-select the recommended quantization based on your hardware (no prompt). The <code>lms</code> binary is at <code>~/.lmstudio/bin/lms</code> — ensure it’s in your PATH.</p>
+</blockquote>
+<h3>Start Server</h3>
+<p>Toggle “Local Server” in the LM Studio sidebar → Start on port 1234. In Settings, enable the Anthropic-compatible endpoint (available in <a href="https://lmstudio.ai/blog/claudecode">LM Studio 0.4.1+</a>).</p>
+<p>Or use the <code>lms</code> CLI:</p>
+<pre><code class="language-bash">lms server start --port 1234
+</code></pre>
+<blockquote>
+<p><strong>Tested</strong> (<code>lms</code> CLI, LM Studio 0.4.1, macOS Apple Silicon):</p>
+<pre><code>$ lms server start --port 1234
+Waking up LM Studio service...
+Success! Server is now running on port 1234
+</code></pre>
+<p>Verify with: <code>curl -s http://localhost:1234/v1/models | python3 -m json.tool</code></p>
+<p>The <code>lms</code> binary lives at <code>~/.lmstudio/bin/lms</code> — add <code>export PATH=&quot;$HOME/.lmstudio/bin:$PATH&quot;</code> to your shell profile (<code>~/.zshrc</code> or <code>~/.bashrc</code>) if the command is not found. Run <code>lms server stop</code> to shut it down when done.</p>
+</blockquote>
+<h3>Connect Claude Code</h3>
+<pre><code class="language-bash">export ANTHROPIC_BASE_URL=&quot;http://localhost:1234&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;lmstudio&quot;
+claude --model gemma-4-26b-a4b
+</code></pre>
+<blockquote>
+<p><strong>Tested</strong> (Claude Code 2.1.91 → LM Studio 0.4.1, Apple M1 Max):</p>
+<pre><code>$ ANTHROPIC_BASE_URL=&quot;http://localhost:1234&quot; \
+  ANTHROPIC_AUTH_TOKEN=&quot;lmstudio&quot; \
+  ANTHROPIC_API_KEY=&quot;lmstudio&quot; \
+  claude --model liquid/lfm2.5-1.2b:2 -p &quot;say: lmstudio-ok&quot;
+lmstudio-ok
+</code></pre>
+<p>✅ Connection confirmed. LM Studio’s Anthropic endpoint at <code>/v1/messages</code> returns valid responses.</p>
+<p><strong>Important:</strong> Load your model first with <code>lms load &lt;model-id&gt; --context-length 65536</code> before starting Claude Code — LM Studio appends <code>:2</code>, <code>:3</code> etc. to the model identifier for each loaded instance. Use <code>lms ps</code> to see the active identifier. Pass that exact identifier to <code>--model</code>.</p>
+<p>Context window note: LM Studio defaults to 4096 tokens when loaded without <code>--context-length</code>. Claude Code needs at least 25K; use <code>lms load --context-length 65536</code>.</p>
+</blockquote>
+<p>VS Code users can persist these in <code>.vscode/settings.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;claudeCode.environmentVariables&quot;: {
+    &quot;ANTHROPIC_BASE_URL&quot;: &quot;http://localhost:1234&quot;,
+    &quot;ANTHROPIC_AUTH_TOKEN&quot;: &quot;lmstudio&quot;
+  }
+}
+</code></pre>
+<h3>Connect Codex</h3>
+<pre><code class="language-bash">OPENAI_API_KEY=&quot;lmstudio&quot; codex --oss --local-provider lmstudio -m gemma-4-26b-a4b
+</code></pre>
+<p>Or configure <code>~/.codex/config.toml</code>:</p>
+<pre><code class="language-toml">[model_providers.lmstudio]
+name = &quot;lmstudio&quot;
+base_url = &quot;http://localhost:1234/v1&quot;
+wire_api = &quot;responses&quot;
+
+[profiles.local-lmstudio]
+model = &quot;gemma-4-26b-a4b&quot;
+model_provider = &quot;lmstudio&quot;
+</code></pre>
+<p>Run:</p>
+<pre><code class="language-bash">OPENAI_API_KEY=&quot;lmstudio&quot; codex --oss --profile local-lmstudio
+</code></pre>
+<blockquote>
+<p><strong>Tested</strong> (Codex CLI 0.118.0 → LM Studio 0.4.1, Apple M1 Max):</p>
+<p>LM Studio’s <code>/v1/responses</code> HTTP endpoint responds correctly. Codex may show <code>ERROR: Reconnecting</code> (WebSocket not supported by LM Studio) before falling back to HTTP — these errors are harmless.</p>
+<p>⚠️ Use <code>OPENAI_API_KEY=&quot;lmstudio&quot;</code> (or any non-empty string) — Codex requires the key env var to be set even for local servers.</p>
+</blockquote>
+<h3>MLX Option (Apple Silicon)</h3>
+<p>In LM Studio’s model browser, select the <strong>MLX variant</strong> of Gemma 4 instead of GGUF. LM Studio uses MLX natively on Apple Silicon — no extra configuration. This gives noticeably faster inference on M-series chips compared to GGUF.</p>
+<h3>Tips</h3>
+<ul>
+<li>Set context to at least 25K tokens in LM Studio server settings — the default is too small (<a href="https://lmstudio.ai/blog/claudecode">LM Studio blog</a>). I recommend 65K+</li>
+<li>Use <strong>LM Link</strong> for distributed inference: run Codex on your laptop while a heavier machine on your local network serves the model</li>
+<li>LM Studio 0.4.1+ is required for the Anthropic-compatible endpoint (<a href="https://lmstudio.ai/blog/claudecode">LM Studio blog</a>)</li>
+</ul>
+<hr />
+<h2>5.4 vLLM — Best for GPU Servers</h2>
+<blockquote>
+<p><strong>macOS note:</strong> vLLM requires CUDA and is not supported on macOS Apple Silicon. Skip this section if you’re on a Mac — use Ollama or LM Studio instead.</p>
+</blockquote>
+<p>vLLM is the production path. If you have an NVIDIA GPU with 24+ GB VRAM and want maximum throughput for team use or CI/CD pipelines, this is the engine. See the <a href="https://docs.vllm.ai/projects/recipes/en/latest/Google/Gemma4.html">vLLM Gemma 4 recipe</a> and <a href="https://docs.vllm.ai/en/stable/serving/integrations/claude_code">vLLM Claude Code integration docs</a>.</p>
+<h3>Install</h3>
+<p><strong>Using uv (recommended):</strong></p>
+<pre><code class="language-bash">uv pip install -U vllm --pre --extra-index-url https://wheels.vllm.ai/nightly/cu129
+pip install transformers==5.5.0
+</code></pre>
+<p><strong>Using Docker:</strong></p>
+<pre><code class="language-bash">docker pull vllm/vllm-openai:gemma4
+</code></pre>
+<h3>Get Gemma 4</h3>
+<p>vLLM downloads from HuggingFace automatically on first <code>serve</code>. No manual download step needed — just ensure you have enough disk space (17 GB for 26B A4B).</p>
+<h3>Start Server</h3>
+<p><strong>Gemma 4 26B:</strong></p>
+<pre><code class="language-bash">vllm serve google/gemma-4-26b-it \
+  --served-model-name gemma4 \
+  --enable-auto-tool-choice \
+  --tool-call-parser gemma4 \
+  --reasoning-parser gemma4 \
+  --max-model-len 65536 \
+  --gpu-memory-utilization 0.90
+</code></pre>
+<p><strong>Qwen3.5 27B:</strong></p>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3.5-27B \
+  --served-model-name qwen35 \
+  --enable-auto-tool-choice \
+  --tool-call-parser qwen3_coder \
+  --max-model-len 65536 \
+  --gpu-memory-utilization 0.90
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>Model Name Gotcha</strong></p>
+<p>Claude Code cannot use model names containing <code>/</code> — the HuggingFace-style names <code>google/gemma-4-26b-it</code> or <code>Qwen/Qwen3.5-27B</code> will fail (<a href="https://docs.vllm.ai/en/stable/serving/integrations/claude_code">vLLM Claude Code docs</a>). Always set <code>--served-model-name</code> to a slash-free alias (<code>gemma4</code> or <code>qwen35</code> here) and use that alias in all env vars below.</p>
+</blockquote>
+<h3>Connect Claude Code</h3>
+<pre><code class="language-bash">export ANTHROPIC_BASE_URL=&quot;http://localhost:8000&quot;
+export ANTHROPIC_API_KEY=&quot;dummy&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;dummy&quot;
+export ANTHROPIC_DEFAULT_OPUS_MODEL=&quot;gemma4&quot;
+export ANTHROPIC_DEFAULT_SONNET_MODEL=&quot;gemma4&quot;
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=&quot;gemma4&quot;
+claude
+</code></pre>
+<p>The three <code>ANTHROPIC_DEFAULT_*_MODEL</code> variables map Claude’s internal model tiers to your served model name (<a href="https://docs.vllm.ai/en/stable/serving/integrations/claude_code">vLLM Claude Code docs</a>). When all three are set, you can run <code>claude</code> without <code>--model</code> and it will route to your local model automatically.</p>
+<blockquote>
+<p><strong>Tested</strong> (Claude Code 2.1.91): <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code>, <code>ANTHROPIC_DEFAULT_SONNET_MODEL</code>, and <code>ANTHROPIC_DEFAULT_HAIKU_MODEL</code> all confirmed working — <code>claude -p &quot;...&quot;</code> with no <code>--model</code> flag picks up the env var correctly and routes to the local server.</p>
+</blockquote>
+<p>vLLM handles the attribution header regression automatically in versions &gt; 0.17.1. For older versions, add the <code>settings.json</code> fix from the llama.cpp section.</p>
+<h3>Connect Codex</h3>
+<pre><code class="language-bash">export OPENAI_BASE_URL=&quot;http://localhost:8000/v1&quot;
+export OPENAI_API_KEY=&quot;EMPTY&quot;
+codex --oss -m gemma4
+</code></pre>
+<p>vLLM exposes both the Chat Completions and Responses API endpoints, so Codex connects without any extra adapter (<a href="https://developers.openai.com/cookbook/articles/gpt-oss/run-vllm">OpenAI Cookbook: run vLLM</a>).</p>
+<h3>MLX Option</h3>
+<p>Not applicable — vLLM is CUDA-only. For Apple Silicon, use Ollama or LM Studio instead.</p>
+<h3>GPU Requirements</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Minimum VRAM</th>
+<th>Recommended</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemma 4 E2B / E4B</td>
+<td>24 GB (RTX 3090/4090)</td>
+<td>Single GPU</td>
+</tr>
+<tr>
+<td>Gemma 4 26B A4B (MoE)</td>
+<td>80 GB (A100/H100)</td>
+<td>Single GPU — full weights load despite MoE</td>
+</tr>
+<tr>
+<td>Gemma 4 31B Dense</td>
+<td>80 GB or 2× for TP2</td>
+<td>A100/H100</td>
+</tr>
+<tr>
+<td><strong>Qwen3.5 27B</strong></td>
+<td><strong>24 GB (RTX 4090/5090)</strong></td>
+<td><strong>Single GPU</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Note that for the 26B MoE on vLLM, the full 26B weight set loads into VRAM even though only 3.8B parameters are active per token. This is different from Ollama/llama.cpp which can use memory-mapped files (<a href="https://docs.vllm.ai/projects/recipes/en/latest/Google/Gemma4.html">vLLM Gemma 4 recipe</a>).</p>
+<p>Qwen3.5 27B’s Q4_K_M weights are 16.7 GB on disk; at a 64K context budget ~22–24 GB VRAM to leave room for the KV cache (BF16 requires ~54 GB). This makes it a strong choice for RTX 4090 or RTX 5090 users who want the best per-token quality without a multi-GPU setup.</p>
+<h3>Tips</h3>
+<ul>
+<li><code>--kv-cache-dtype fp8</code> cuts KV cache memory by ~50% (<a href="https://docs.vllm.ai/projects/recipes/en/latest/Google/Gemma4.html">vLLM Gemma 4 recipe</a>)</li>
+<li>Set <code>--max-model-len</code> to match your actual workload — allocating the full 256K wastes memory you could use for KV cache</li>
+<li>Docker deployment ensures reproducible environments for teams and CI/CD pipelines</li>
+</ul>
+<hr />
+<h2>Which Engine Should You Use?</h2>
+<p>Quick comparison:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>llama.cpp</th>
+<th>Ollama</th>
+<th>LM Studio</th>
+<th>vLLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ease of setup</td>
+<td>★★☆☆☆</td>
+<td>★★★★★</td>
+<td>★★★★☆</td>
+<td>★★★☆☆</td>
+</tr>
+<tr>
+<td>GUI</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Apple Silicon</td>
+<td>✅ Metal</td>
+<td>✅ Metal, MLX preview (v0.19+, 32GB+)</td>
+<td>✅ Metal + MLX engine</td>
+<td>⚠️ CPU-only (experimental)</td>
+</tr>
+<tr>
+<td>NVIDIA GPU</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ (CUDA 12.8, RTX 50, multi-GPU since v0.3.14)</td>
+<td>✅ (best)</td>
+</tr>
+<tr>
+<td>Headless server</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️ GUI-first, headless mode available</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Claude Code compat</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Codex / Responses API</td>
+<td>✅</td>
+<td>⚠️ non-stateful only (no <code>previous_response_id</code>)</td>
+<td>✅ native <code>/v1/responses</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Tool call quality</td>
+<td>★★★★★</td>
+<td>★★★★☆</td>
+<td>★★★★☆</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Production throughput</td>
+<td>★★★☆☆</td>
+<td>★★★☆☆</td>
+<td>★★☆☆☆</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Power users</td>
+<td>Beginners</td>
+<td>Mac users, desktop GPU</td>
+<td>GPU servers, CI/CD</td>
+</tr>
+</tbody>
+</table>
+<p>Sources: <a href="https://lmstudio.ai/blog/lmstudio-v0.3.15">LM Studio 0.3.15 blog</a>, <a href="https://lmstudio.ai/blog/lmstudio-v0.3.14">LM Studio 0.3.14 multi-GPU</a>, <a href="https://blogs.nvidia.com/blog/rtx-ai-garage-lmstudio-llamacpp-blackwell/">NVIDIA RTX AI Garage</a>, <a href="https://lmstudio.ai/docs/app/api/endpoints/openai">LM Studio OpenAI endpoints</a>, <a href="https://ollama.com/blog/mlx">Ollama MLX blog</a>, <a href="https://docs.ollama.com/api/openai-compatibility">Ollama OpenAI compat</a>, <a href="https://github.com/vllm-project/vllm/blob/main/docs/getting_started/installation/cpu/apple.inc.md">vLLM Apple CPU install</a>, <a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md">llama.cpp build docs</a>.</p>
+<h3>Decision Tree</h3>
+<pre><code class="language-mermaid">flowchart TD
+    Start([What's your setup?]) --&gt; Platform{Platform?}
+
+    Platform --&gt;|Mac / Apple Silicon| MacExp{Comfortable&lt;br/&gt;in terminal?}
+    Platform --&gt;|Linux / Windows&lt;br/&gt;+ NVIDIA GPU| GPUGoal{Primary goal?}
+    Platform --&gt;|Team server&lt;br/&gt;or CI/CD| VLLM2[vLLM + Docker]
+
+    MacExp --&gt;|No — want a GUI| LMS[LM Studio&lt;br/&gt;GUI + MLX engine]
+    MacExp --&gt;|Yes| MacCLI{Need max tuning?}
+
+    MacCLI --&gt;|No — one-liner| Ollama[Ollama&lt;br/&gt;one command to launch]
+    MacCLI --&gt;|Yes| LlamaCpp1[llama.cpp&lt;br/&gt;full control]
+
+    GPUGoal --&gt;|Max throughput&lt;br/&gt;multi-user| VLLM[vLLM&lt;br/&gt;PagedAttention, batching]
+    GPUGoal --&gt;|Single-user&lt;br/&gt;max control| LlamaCpp2[llama.cpp&lt;br/&gt;quant + KV cache tuning]
+    GPUGoal --&gt;|Desktop GUI&lt;br/&gt;point-and-click| LMS2[LM Studio&lt;br/&gt;CUDA 12.8, RTX 50 ok]
+
+    classDef engine fill:#0369a1,stroke:#0c4a6e,color:#fff
+    class LMS,Ollama,LlamaCpp1,LlamaCpp2,VLLM,VLLM2,LMS2 engine
+</code></pre>
+<hr />
+<h2>My 3-Tier Workflow</h2>
+<p>After months of iterating, I’ve settled on a three-tier approach that matches the tool to the stage of a project.</p>
+<pre><code class="language-mermaid">flowchart TD
+    Idea([Raw idea]) --&gt; T1
+
+    subgraph T1[Tier 1 — Brainstorm]
+        direction TB
+        T1Tool[Free web UIs&lt;br/&gt;Claude.ai · Gemini · ChatGPT&lt;br/&gt;Grok · DeepSeek · Kimi · MiniMax]
+        T1Cost[Cost: $0&lt;br/&gt;Volume: low]
+    end
+
+    T1 --&gt;|prd.md&lt;br/&gt;problem, constraints, approach| T2
+
+    subgraph T2[Tier 2 — Planning]
+        direction TB
+        T2Tool[Same free web UIs&lt;br/&gt;+ free tiers of IDE agents&lt;br/&gt;Cursor · Windsurf]
+        T2Cost[Cost: $0&lt;br/&gt;Volume: medium]
+    end
+
+    T2 --&gt;|tasks.md&lt;br/&gt;numbered, file-level granularity| T3
+
+    subgraph T3[Tier 3 — Execution]
+        direction TB
+        T3Tool[Local models&lt;br/&gt;Claude Code / Codex CLI&lt;br/&gt;Gemma 4 · Qwen3.5 27B]
+        T3Cost[Cost: electricity&lt;br/&gt;Volume: very high&lt;br/&gt;100K+ tokens/session]
+    end
+
+    T3 --&gt; Done([Working code&lt;br/&gt;passing tests])
+
+    classDef tier fill:#0369a1,stroke:#0c4a6e,color:#fff
+    classDef output fill:#166534,stroke:#052e16,color:#fff
+    class T1,T2,T3 tier
+    class Idea,Done output
+</code></pre>
+<h3>Tier 1 — Brainstorm (Free Web UIs)</h3>
+<p>Use frontier models for free via their web interfaces: Claude.ai, Gemini, ChatGPT, Grok, DeepSeek, Kimi, MiniMax. Best reasoning for open-ended exploration, free at normal usage levels.</p>
+<p><strong>Output:</strong> <code>prd.md</code> — a product requirements document covering problem, constraints, and approach.</p>
+<h3>Tier 2 — Planning (Free Web UIs + Free IDE Tiers)</h3>
+<p>The same web UIs from Tier 1 still work here for architecture discussion and task breakdown. For IDE-integrated planning, the free tiers of Cursor and Windsurf give you a limited number of frontier-model requests per month — enough for the planning phase on most projects.</p>
+<p><strong>Output:</strong> <code>tasks.md</code> — a numbered task list with file-level granularity.</p>
+<h3>Tier 3 — Execution (Local Models)</h3>
+<p>Run Claude Code or Codex CLI locally against Gemma 4 or Qwen3.5. Unlimited tokens for implementation, no rate limits, no per-call cost: read files, run tests, iterate on failures.</p>
+<p><strong>Output:</strong> Working code, passing tests.</p>
+<h3>Why This Works</h3>
+<p>Most agentic token cost lives in Tier 3: repeated tool calls, file reads, test output parsing, iteration loops. A single debugging session can burn 100K+ tokens, and local inference costs only electricity.</p>
+<p>Frontier models handle the hard thinking in Tiers 1 and 2; the local model handles the mechanical execution where volume is highest. Quality stays high where it matters, spend stays low where it doesn’t.</p>
+<hr />
+<h2>Conclusion</h2>
+<p>Local models crossed a threshold this year. On everyday coding work — reading files, editing functions, running tests, iterating on failures — a recent open-weight model running on your own machine finishes the job. The ceiling is lower than a frontier model, but the ceiling stops mattering once the task is within reach.</p>
+<p>Planning is where frontier models still earn their cost. Architecture calls, tradeoff analysis, decomposing a vague request into a concrete task list — those benefit from the extra reasoning headroom. A one-shot conversation with a strong model produces a plan that a local model can then execute for hours.</p>
+<p>This split — frontier for planning, local for execution — is the pattern developers keep converging on. Whether the local side is Gemma, Qwen, GLM, or whatever ships next quarter, and whether the planning side is Claude, Gemini, or ChatGPT, the shape of the workflow holds.</p>
+<p>Token prices on hosted frontier models keep climbing while capable open weights keep shrinking. An agent loop that burns 100K tokens per debugging session is a line item on hosted APIs and free on hardware you already own. The arrow points one way: run what you can locally, rent only what you can’t.</p>
+<p>Pick any engine from this guide, pick any model that fits your hardware, and start.</p>
+<hr />
+<h2>References</h2>
+<ol>
+<li><a href="https://ollama.com/library/gemma4">Gemma 4 on Ollama</a></li>
+<li><a href="https://docs.ollama.com/integrations/claude-code">Ollama Claude Code Integration</a></li>
+<li><a href="https://docs.ollama.com/integrations/codex">Ollama Codex Integration</a></li>
+<li><a href="https://lmstudio.ai/models/gemma-4">Gemma 4 on LM Studio</a></li>
+<li><a href="https://lmstudio.ai/docs/integrations/codex">LM Studio Codex Integration</a></li>
+<li><a href="https://lmstudio.ai/blog/claudecode">LM Studio Claude Code Blog</a></li>
+<li><a href="https://huggingface.co/blog/gemma4">HuggingFace Gemma 4 Launch</a></li>
+<li><a href="https://unsloth.ai/docs/basics/claude-code">Unsloth: llama.cpp + Claude Code</a></li>
+<li><a href="https://unsloth.ai/docs/basics/codex">Unsloth: llama.cpp + Codex</a></li>
+<li><a href="https://docs.vllm.ai/projects/recipes/en/latest/Google/Gemma4.html">vLLM Gemma 4 Recipe</a></li>
+<li><a href="https://docs.vllm.ai/en/stable/serving/integrations/claude_code">vLLM Claude Code Integration</a></li>
+<li><a href="https://developers.openai.com/cookbook/articles/gpt-oss/run-vllm">OpenAI Cookbook: Run vLLM</a></li>
+<li><a href="https://github.com/AlexsJones/llmfit">llmfit GitHub</a></li>
+<li><a href="https://code.claude.com/docs/en/overview">Claude Code Documentation</a></li>
+<li><a href="https://developers.openai.com/codex/cli/features">Codex CLI Features</a></li>
+<li><a href="https://ollama.com/library/qwen3.5">Qwen3.5 27B on Ollama</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3.5-27B">Qwen3.5 27B on HuggingFace</a></li>
+<li><a href="https://huggingface.co/unsloth/Qwen3.5-27B-GGUF">Unsloth: Qwen3.5 27B GGUF</a></li>
+<li><a href="https://unsloth.ai/docs/models/qwen3.5">Unsloth: Running Qwen3.5 Locally</a></li>
+<li><a href="https://x.com/TheAhmadOsman/status/2037243692851835051">Ahmad Osman (@TheAhmadOsman) on Qwen3.5 27B</a> — “the release of 2026 so far… Claude Sonnet 4.6 quality at home”</li>
+</ol>
+<!-- post-body:end -->
+  </article>
+</main>
+</body>
+</html>

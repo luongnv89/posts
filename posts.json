@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "slug": "run-claude-code-codex-local-gemma4",
+    "title": "Claude Code + Codex with Local Gemma 4 or Qwen3.5 27B via llamacpp, Ollama, LM Studio & vLLM: Full Setup Guide 2026",
+    "description": "",
+    "date": "2026-04-03",
+    "url": "https://luongnv.com/posts/run-claude-code-codex-local-gemma4/",
+    "image": "",
+    "source": "2026-04-03-run-claude-code-codex-local-gemma4"
+  }
+]
