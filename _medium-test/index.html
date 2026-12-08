@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Medium import test</title><meta name="robots" content="noindex"></head>
+<body><article>
+<h1>Medium import test</h1>
+<p>Each block below is one candidate format. After importing, check which ones keep the line breaks, embed the X post, or show a caption.</p>
+<h3>C1 pre, raw newlines, no code tag</h3>
+<pre>I&#39;m not a programmer. You are my engineering team for this project.
+Explain each step in plain words before you run it, and ask me before
+anything that costs money or deletes data.</pre>
+<h3>C2 pre, br, no code tag</h3>
+<pre>I&#39;m not a programmer. You are my engineering team for this project.<br>Explain each step in plain words before you run it, and ask me before<br>anything that costs money or deletes data.</pre>
+<h3>C3 pre + code, br (current)</h3>
+<pre><code class="language-text">I&#39;m not a programmer. You are my engineering team for this project.<br>Explain each step in plain words before you run it, and ask me before<br>anything that costs money or deletes data.</code></pre>
+<h3>C4 one pre per line</h3>
+<pre>I&#39;m not a programmer. You are my engineering team for this project.</pre>
+<pre>Explain each step in plain words before you run it, and ask me before</pre>
+<pre>anything that costs money or deletes data.</pre>
+<h3>C5 pre + code, raw newlines (original)</h3>
+<pre><code class="language-text">I&#39;m not a programmer. You are my engineering team for this project.
+Explain each step in plain words before you run it, and ask me before
+anything that costs money or deletes data.
+</code></pre>
+<h3>T1 x.com link alone in a paragraph</h3>
+<p><a href="https://x.com/karpathy/status/2026731645169185220">https://x.com/karpathy/status/2026731645169185220</a></p>
+<h3>T2 twitter.com link alone in a paragraph</h3>
+<p><a href="https://twitter.com/karpathy/status/2026731645169185220">https://twitter.com/karpathy/status/2026731645169185220</a></p>
+<h3>T3 twitter.com URL as plain text</h3>
+<p>https://twitter.com/karpathy/status/2026731645169185220</p>
+<h3>T4 twitter-tweet blockquote (current)</h3>
+<blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">It is hard to communicate how much programming has changed due to AI in the last 2 months: not gradually and over time in the &quot;progress as usual&quot; way, but specifically this last December. There are a number of asterisks but imo coding agents basically didn’t work before December…</p>&mdash; Andrej Karpathy (@karpathy) <a href="https://x.com/karpathy/status/2026731645169185220?ref_src=twsrc%5Etfw">February 25, 2026</a></blockquote>
+<h3>F1 figure with figcaption</h3>
+<figure><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/devstats-2026.jpg" alt="GitHub contribution stats for 2026"><figcaption>F1 caption: GitHub contribution stats for 2026</figcaption></figure>
+<h3>F2 image with title attribute</h3>
+<p><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/devstats-2026.jpg" alt="GitHub contribution stats for 2026" title="F2 caption from title"></p>
+<p>End of test.</p>
+</article></body></html>
