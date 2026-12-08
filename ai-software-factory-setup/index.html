@@ -33,16 +33,8 @@
 <p><strong>Luong Nguyen</strong> | December 8, 2026</p>
 <hr />
 <p>You can have agents working on your idea for days, opening issues, testing, merging, while you only test the result and give feedback. This post is for anyone with an idea, coder or not: you get the 6 steps of an AI software factory and the exact prompt to paste at each one, with no code to write.</p>
-<p><a href="https://x.com/karpathy">@karpathy</a> (Andrej Karpathy) · 4.5M followers · 2026-02-25 · 36.7k likes</p>
-<blockquote>
-<p>It is hard to communicate how much programming has changed due to AI in the last 2 months […] You’re spinning up AI agents, giving them tasks <em>in English</em> and managing and reviewing their work in parallel.
-<a href="https://x.com/karpathy/status/2026731645169185220">https://x.com/karpathy/status/2026731645169185220</a></p>
-</blockquote>
-<p><a href="https://x.com/mattpocockuk">@mattpocockuk</a> (Matt Pocock) · 407.2k followers · 2026-10-22 · 2.3k likes</p>
-<blockquote>
-<p>[…] /grill-me on how a /software-factory might help us […]
-<a href="https://x.com/mattpocockuk/status/2113196247964074322">https://x.com/mattpocockuk/status/2113196247964074322</a></p>
-</blockquote>
+<p><a href="https://x.com/karpathy/status/2026731645169185220">https://x.com/karpathy/status/2026731645169185220</a></p>
+<p><a href="https://x.com/mattpocockuk/status/2113196247964074322">https://x.com/mattpocockuk/status/2113196247964074322</a></p>
 <p><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/autopilot-epic-272-173h.jpg" alt="An /auto-pilot run on epic 272: 173 hours 41 minutes, 41 agents, 39 of 39 issues closed and 30 PRs merged" /></p>
 <p>So what is an AI software factory? It’s a loop. Agents turn a plan into GitHub issues, build each one, verify the work and merge it. Then they file new issues from what they learn, and your feedback goes back into the same loop. That’s it.</p>
 <p>What you need before step 1: a computer, a subscription or API key for a coding agent, and a GitHub account (step 3 helps you create one if you need it). The agent installs Node.js 22 when <a href="https://github.com/luongnv89/asm">asm needs it</a>.</p>
@@ -141,22 +133,9 @@ conservative mode, so nothing merges until I review it.
 <li><strong>Verification, twice.</strong> <code>/issue-resolver</code> tests before it opens a PR, and the PR states how it was verified (<a href="https://luongnv.com/idd/">IDD site</a>). Then <code>/issue-pr-review</code> checks again. UI work gets a code UI review, a browser review when the app runs, and an optional committed verification recipe that drives the changed screens end to end.</li>
 <li><strong>A loop that feeds itself.</strong> Your feedback and the agents’ follow-ups become new issues. The IDD site sums up the flow as “intention → analysis → implementation → review → memory”.</li>
 </ul>
-<p><a href="https://x.com/BHolmesDev">@BHolmesDev</a> (Ben Holmes) · 51k followers · 2026-10-03 · 1.4k likes</p>
-<blockquote>
-<p>Here’s the multi-agent system driving our software factory right now. […]</p>
-<ul>
-<li>Verification subagent tests the implementation agent’s work e2e</li>
-<li>Code review agent cycles with the implementation agent for a few rounds before human review</li>
-<li>Human reviews and ships
-<a href="https://x.com/BHolmesDev/status/2106510336413012463">https://x.com/BHolmesDev/status/2106510336413012463</a></li>
-</ul>
-</blockquote>
-<p><a href="https://x.com/ryancarson">@ryancarson</a> (Ryan Carson) · 187.3k followers · 2026-02-16 · 4.1k likes</p>
-<blockquote>
-<p>Code Factory: How to setup your repo so your agent can auto write and review 100% of your code
-<a href="https://x.com/ryancarson/status/2023452909883609111">https://x.com/ryancarson/status/2023452909883609111</a>
-<em>From the article:</em> “The specific review agent can be @greptile, @coderabbitai, CodeQL + policy logic, custom LLM review, or another service.”</p>
-</blockquote>
+<p><a href="https://x.com/BHolmesDev/status/2106510336413012463">https://x.com/BHolmesDev/status/2106510336413012463</a></p>
+<p><a href="https://x.com/ryancarson/status/2023452909883609111">https://x.com/ryancarson/status/2023452909883609111</a></p>
+<p><em>From the article:</em> “The specific review agent can be @greptile, @coderabbitai, CodeQL + policy logic, custom LLM review, or another service.”</p>
 <hr />
 <h2>What it isn’t (by design)</h2>
 <p>To be honest, a few things.</p>
