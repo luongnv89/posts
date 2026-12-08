@@ -22,3 +22,4 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
 .post-list li { margin: 0 0 1.4em; }
 .post-list time { color: var(--muted); font-size: 0.85em; display: block; }
 .post-list p { margin: 0.2em 0 0; color: var(--muted); }
+.cover img { width: 100%; border-radius: 6px; }
