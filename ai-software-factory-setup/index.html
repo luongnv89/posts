@@ -46,85 +46,34 @@
 <p>Each step has one or two lines of why, then a prompt you copy and paste. Replace anything in <code>&lt;angle brackets&gt;</code> with your own words.</p>
 <h3>Step 1: Install a coding agent</h3>
 <p>Pick Claude Code, Codex or Pi. Any agent that loads <code>SKILL.md</code> skills works. This is the one manual step: follow the tool’s own install page, then open it in an empty folder and paste this.</p>
-<pre><code class="language-text">I'm not a programmer. You are my engineering team for this project.
-Explain each step in plain words before you do it, ask me before anything
-that costs money or deletes data, and do the technical work yourself.
-First, check this computer: which OS, and are git and Node.js 22+ installed?
-Install what's missing and tell me what you installed.
-</code></pre>
+<pre><code class="language-text">I'm not a programmer. You are my engineering team for this project.<br>Explain each step in plain words before you do it, ask me before anything<br>that costs money or deletes data, and do the technical work yourself.<br>First, check this computer: which OS, and are git and Node.js 22+ installed?<br>Install what's missing and tell me what you installed.</code></pre>
 <h3>Step 1.1 (optional): Install asm, the agent skill manager</h3>
 <p><a href="https://github.com/luongnv89/asm">asm</a> is one CLI that installs and manages skills for Claude Code and any harness that reads the <code>.agents/</code> config folder. Every command takes <code>--yes</code> and <code>--json</code>, so your agent can drive it alone. You don’t touch it.</p>
-<pre><code class="language-text">Install asm (agent skill manager) from https://github.com/luongnv89/asm
-with `npm install -g agent-skill-manager`, then run `asm --version`
-to confirm it works. Use asm from now on whenever we need to install,
-update or search agent skills.
-</code></pre>
+<pre><code class="language-text">Install asm (agent skill manager) from https://github.com/luongnv89/asm<br>with `npm install -g agent-skill-manager`, then run `asm --version`<br>to confirm it works. Use asm from now on whenever we need to install,<br>update or search agent skills.</code></pre>
 <h3>Step 2: Install the IDD stack and make it the default</h3>
 <p>The <a href="https://github.com/luongnv89/idd">IDD stack</a> is eight skills: issue-creator, issue-triage, issue-analysis, issue-resolver, issue-pr-review, plan-to-issues, auto-pilot and init-idd. The rule at the end makes your agent use them for every change.</p>
-<pre><code class="language-text">Install the IDD stack skills, all eight, for this agent. Run
-`asm install https://github.com/luongnv89/idd --all --yes` and add `-p`
-with your own tool name (claude, codex, pi or agents). If asm isn't
-installed, run `npx agent-skill-manager install` with the same arguments.
-Then add a rule to your project
-instructions file (CLAUDE.md or AGENTS.md): &quot;For any implementation work,
-always use the IDD stack skills: every change starts as a GitHub issue and
-ends as a pull request that closes it.&quot; Show me the list of installed skills.
-</code></pre>
+<pre><code class="language-text">Install the IDD stack skills, all eight, for this agent. Run<br>`asm install https://github.com/luongnv89/idd --all --yes` and add `-p`<br>with your own tool name (claude, codex, pi or agents). If asm isn't<br>installed, run `npx agent-skill-manager install` with the same arguments.<br>Then add a rule to your project<br>instructions file (CLAUDE.md or AGENTS.md): &quot;For any implementation work,<br>always use the IDD stack skills: every change starts as a GitHub issue and<br>ends as a pull request that closes it.&quot; Show me the list of installed skills.</code></pre>
 <p>Prefer to do it yourself? Run <code>asm install https://github.com/luongnv89/idd --all</code> in a terminal, or <code>npx agent-skill-manager install https://github.com/luongnv89/idd --all</code> if you skipped Step 1.1. Running it again later updates the skills in place.</p>
 <h3>Step 3: Create and connect your GitHub account</h3>
 <p>GitHub is where your issues, pull requests and code live. Note: the sign-up part is only for you if you don’t have a GitHub account yet. Already have one? The agent skips straight to connecting it. Either way, you type your own passwords in the browser. Never paste them into the chat.</p>
-<pre><code class="language-text">Guide me to create a GitHub account if I don't have one (I'll do the
-sign-up and passwords myself, never ask me to paste them here). Then install
-the GitHub CLI (`gh`), run `gh auth login` and walk me through it in the
-browser. When done, run `gh auth status` and tell me which account you see.
-</code></pre>
+<pre><code class="language-text">Guide me to create a GitHub account if I don't have one (I'll do the<br>sign-up and passwords myself, never ask me to paste them here). Then install<br>the GitHub CLI (`gh`), run `gh auth login` and walk me through it in the<br>browser. When done, run `gh auth status` and tell me which account you see.</code></pre>
 <h3>Step 4: Brainstorm and validate the idea</h3>
 <p>This is the most important step. A clear intention makes every later issue less ambiguous. The <a href="https://github.com/luongnv89/skills">idea-validator skill</a> evaluates your idea: it asks clarifying questions, researches competitors and open-source alternatives on the web, then rates the idea and suggests improvements. It saves <code>idea.md</code> and <code>validate.md</code>. It does not write a plan; the plan is what you agree on with your agent right after.</p>
-<pre><code class="language-text">Install the idea-validator skill for this agent from
-github.com/luongnv89/skills (with asm, or `npx agent-skill-manager` if asm
-isn't installed) and use it on my idea:
-&lt;one or two sentences: what you want, who it's for,
-the problem it solves&gt;. Be honest about weak spots. After the evaluation,
-help me decide what to keep: who uses it, the 3 must-have features for a first
-version, what is out of scope, and how we'll know it works. Split the work into
-phases: P0 proof of concept, then P1 MVP.
-</code></pre>
+<pre><code class="language-text">Install the idea-validator skill for this agent from<br>github.com/luongnv89/skills (with asm, or `npx agent-skill-manager` if asm<br>isn't installed) and use it on my idea:<br>&lt;one or two sentences: what you want, who it's for,<br>the problem it solves&gt;. Be honest about weak spots. After the evaluation,<br>help me decide what to keep: who uses it, the 3 must-have features for a first<br>version, what is out of scope, and how we'll know it works. Split the work into<br>phases: P0 proof of concept, then P1 MVP.</code></pre>
 <h3>Step 5: Create the repo and turn the conversation into issues</h3>
 <p>No plan file needed. On the <a href="https://luongnv.com/idd/">IDD site</a>, <code>/plan-to-issues</code> “turns a plan, or the conversation you just had, into an epic with one issue per task”. With <code>--from-conversation</code> it drafts the tasks from what you just agreed and asks “File these? [Y]es / [e]dit / [n]o”. Then it files one epic, an issue per task, and the dependencies between them.</p>
-<pre><code class="language-text">Create a new private GitHub repository named &lt;project-name&gt; for this project
-and run /init-idd to set up IDD for it. Then run
-/plan-to-issues --from-conversation using what we agreed in Step 4,
-P0 then P1, and show me the task list before filing anything.
-</code></pre>
+<pre><code class="language-text">Create a new private GitHub repository named &lt;project-name&gt; for this project<br>and run /init-idd to set up IDD for it. Then run<br>/plan-to-issues --from-conversation using what we agreed in Step 4,<br>P0 then P1, and show me the task list before filing anything.</code></pre>
 <h3>Step 6: Start the factory</h3>
 <p><code>/auto-pilot</code> triages, resolves, reviews and merges. Per the <a href="https://luongnv.com/idd/">IDD site</a>, it “can keep going for days: it waits out GitHub rate limits, picks up where it stopped with <code>--resume</code>”. The default is 10 iterations in balanced mode (<a href="https://github.com/luongnv89/idd/blob/main/docs/config-schema.md">configuration reference</a>), so the prompt raises the limit.</p>
-<pre><code class="language-text">Run /auto-pilot on this repo and work through all open issues, phase by phase,
-from P0 to P1. Use balanced mode: merge PRs that pass review, open a
-follow-up issue for anything left. Raise autopilot.max_iterations in .idd.yml
-to cover the whole backlog. If a run is cut off, continue with
-/auto-pilot --resume. Stop and ask me only for anything risky or when stuck.
-</code></pre>
+<pre><code class="language-text">Run /auto-pilot on this repo and work through all open issues, phase by phase,<br>from P0 to P1. Use balanced mode: merge PRs that pass review, open a<br>follow-up issue for anything left. Raise autopilot.max_iterations in .idd.yml<br>to cover the whole backlog. If a run is cut off, continue with<br>/auto-pilot --resume. Stop and ask me only for anything risky or when stuck.</code></pre>
 <p><img src="https://luongnv.com/posts/ai-software-factory-setup/assets/autopilot-epic-182-devin.jpg" alt="/auto-pilot final summary for epic 182, run inside Devin: 25 of 25 issues merged as 22 PRs in about 10 hours" /></p>
 <h3>Then, any time: keep it running</h3>
 <p>At any point you can ask your agent for the current version, test it, and give feedback. Your feedback becomes new issues, and the factory keeps going.</p>
-<pre><code class="language-text">Show me the current version: start the app (or deploy a preview) and give me
-the link. Here is my feedback after testing: &lt;what works, what doesn't, what
-I want next&gt;. Turn each point into a GitHub issue, then continue /auto-pilot.
-</code></pre>
+<pre><code class="language-text">Show me the current version: start the app (or deploy a preview) and give me<br>the link. Here is my feedback after testing: &lt;what works, what doesn't, what<br>I want next&gt;. Turn each point into a GitHub issue, then continue /auto-pilot.</code></pre>
 <p>Voilà, you have a setup that lets agents work on your idea, for days.</p>
 <h3>Already have a project? Plug IDD in at any point</h3>
 <p>These 6 steps build a factory from zero. But the IDD stack fits into any existing workflow at any time. You don’t start over: you prompt your agent to set everything up in the repo you already have. <code>/init-idd</code> detects your language, framework and test runner and writes a tuned <code>.idd.yml</code> (<a href="https://github.com/luongnv89/idd">IDD README</a>), and conservative mode holds every merge.</p>
-<pre><code class="language-text">Set up the IDD stack in this existing project. Install the skills with
-`asm install https://github.com/luongnv89/idd --all --yes`, adding `-p` with
-your own tool name (use `npx agent-skill-manager` in place of `asm` if it
-isn't installed). Run /init-idd so .idd.yml
-matches this repo's language, framework and test runner, and add the rule
-&quot;use the IDD skills for all implementation work&quot; to CLAUDE.md or AGENTS.md
-without removing what's already there. Then run /issue-triage on the open
-issues and show me the order you'd work in. File anything we've discussed
-but not tracked with /issue-creator. When I confirm, start /auto-pilot in
-conservative mode, so nothing merges until I review it.
-</code></pre>
+<pre><code class="language-text">Set up the IDD stack in this existing project. Install the skills with<br>`asm install https://github.com/luongnv89/idd --all --yes`, adding `-p` with<br>your own tool name (use `npx agent-skill-manager` in place of `asm` if it<br>isn't installed). Run /init-idd so .idd.yml<br>matches this repo's language, framework and test runner, and add the rule<br>&quot;use the IDD skills for all implementation work&quot; to CLAUDE.md or AGENTS.md<br>without removing what's already there. Then run /issue-triage on the open<br>issues and show me the order you'd work in. File anything we've discussed<br>but not tracked with /issue-creator. When I confirm, start /auto-pilot in<br>conservative mode, so nothing merges until I review it.</code></pre>
 <p><img src="https://luongnv.com/idd/assets/screenshots/issue-triage-asm.png" alt="/issue-triage on a backlog of 12 issues: priorities, blockers and four waves of work that can run in parallel" /></p>
 <p>Ok, so now you have your own software factory running, let’s get back to the basics: what it is, and what it isn’t.</p>
 <hr />
