@@ -23,3 +23,5 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
 .post-list time { color: var(--muted); font-size: 0.85em; display: block; }
 .post-list p { margin: 0.2em 0 0; color: var(--muted); }
 .cover img { width: 100%; border-radius: 6px; }
+figure { margin: 1.5em 0; }
+figcaption { color: var(--muted); font-size: 0.85em; text-align: center; margin-top: 0.4em; }
