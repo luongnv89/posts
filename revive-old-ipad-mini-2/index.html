@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compatibility Debt Is Killing Perfectly Good Devices</title>
+  <link rel="canonical" href="https://luongnv.com/posts/revive-old-ipad-mini-2/">
+  <meta name="description" content="">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Compatibility Debt Is Killing Perfectly Good Devices">
+  <meta property="og:description" content="">
+  <meta property="og:url" content="https://luongnv.com/posts/revive-old-ipad-mini-2/">
+  <meta property="og:site_name" content="Luong Nguyen · Posts">
+  <meta property="article:published_time" content="2026-02-18">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Compatibility Debt Is Killing Perfectly Good Devices">
+  <meta name="twitter:description" content="">
+  <meta property="og:image" content="https://luongnv.com/posts/revive-old-ipad-mini-2/assets/ipad-mini-2-music-cli-1.jpg">
+  <meta name="twitter:image" content="https://luongnv.com/posts/revive-old-ipad-mini-2/assets/ipad-mini-2-music-cli-1.jpg">
+  <meta name="author" content="Luong Nguyen">
+  <link rel="alternate" type="application/rss+xml" title="Luong Nguyen · Posts" href="https://luongnv.com/posts/feed.xml">
+  <link rel="stylesheet" href="https://luongnv.com/posts/style.css">
+</head>
+<body>
+<main>
+  <nav class="site"><a href="https://luongnv.com/posts/">Luong Nguyen · Posts</a></nav>
+  <article>
+<!-- post-body:start -->
+<h1>Compatibility Debt Is Killing Perfectly Good Devices</h1>
+<p><strong>Author:</strong> Luong Nguyen<br />
+<strong>Date:</strong> 2026-02-18<br />
+<strong>URL slug:</strong> <code>compatibility-debt-killing-devices</code><br />
+<strong>Meta description:</strong> Compatibility debt is killing perfectly good devices. See how one Vite target tweak revived an iPad mini 2 and why builders should care.</p>
+<p>Compatibility debt stopped being an abstract engineering phrase for me the moment it became a family moment.</p>
+<p>At home, we still had an iPad mini 2. Not fast. Not trendy. But alive. The screen still looked good. The speaker still worked. The battery was still “good enough for one cartoon before bedtime.” The device was ready to serve.</p>
+<p>Software said no.</p>
+<p>That old iPad is stuck on an old iOS line, while modern apps keep increasing minimum requirements.[1][2] So even when hardware is fine, the experience slowly turns into dead ends, error screens, and “this app is not supported.”</p>
+<p>That is compatibility debt in real life: <strong>alive hardware, dead software</strong>.</p>
+<h2>The tiny heartbreak of a “working” device</h2>
+<p>If you have kids, you know this scene.</p>
+<p>You just want to hand over a device, play one episode of Tom &amp; Jerry, and buy yourself 20 minutes to breathe.</p>
+<p>I tried the normal path first: YouTube app ecosystem. But current app metadata shows a much newer minimum OS tier than what an iPad mini 2 can run.[1][2]</p>
+<p>So I switched to my own web app: <a href="https://music-cli.luongnv.com">music-cli</a>, built for YouTube/Radio/Live playback.[3]</p>
+<p>Also failed, at first.</p>
+<p>That moment felt familiar: not because the iPad was broken, but because modern software had quietly left it behind.</p>
+<h2>The fix was boring. And that’s the point.</h2>
+<p>I asked Claude to help tune my Vite setup for older iOS Safari compatibility.</p>
+<p>No rewrite. No migration plan. No heroic refactor.</p>
+<p>Just one practical decision: <strong>lower the build target so older browsers can still parse and run the app safely.</strong></p>
+<p>Rebuild. Retest on the actual iPad mini 2.</p>
+<p>And then it happened: Tom chasing Jerry, full screen, no drama.[4][5]</p>
+<p>My kid didn’t care about Vite. Didn’t care about Safari quirks. Didn’t care about toolchains.</p>
+<p>He only cared that the cartoon worked.</p>
+<p>And honestly, that’s the best product metric there is.</p>
+<h2>The exact technical fix (proof)</h2>
+<p>This is the concrete change that made the app work again on iPad mini 2 (iOS 12 / Safari 12):[6]</p>
+<ul>
+<li>Problem: old Safari 12 couldn’t parse modern syntax like <code>?.</code> (optional chaining) and <code>??</code> (nullish coalescing).</li>
+<li>Fix 1: set Vite build target to <code>safari12</code> so modern JavaScript gets transpiled into older-compatible output.</li>
+<li>Fix 2: add <code>yt-search-lib</code> to <code>optimizeDeps</code> so bundled dependency code is also transpiled.</li>
+</ul>
+<p>That’s it. No massive rewrite—just intentional compatibility.</p>
+<h2>What changed in me as a builder</h2>
+<p>We usually celebrate shiny features. New frameworks. Faster render paths. Bigger model integrations.</p>
+<p>But the work that actually changes lives is often quiet:</p>
+<ul>
+<li>one compatibility flag,</li>
+<li>one polyfill decision,</li>
+<li>one “let’s test this on old hardware before we ship.”</li>
+</ul>
+<p>That’s not glamorous work. It is deeply human work.</p>
+<p>When we default to latest-only requirements, we don’t just optimize code—we create compatibility debt and exclude people:</p>
+<ul>
+<li>families reusing old tablets,</li>
+<li>grandparents on hand-me-down devices,</li>
+<li>students in places where replacing hardware is expensive,</li>
+<li>users who need “good enough” far more than “bleeding edge.”</li>
+</ul>
+<p>Sometimes dropping support is necessary. Security and maintenance are real constraints.</p>
+<p>But too often, we drop support by habit, not by evidence.</p>
+<h2>A practical checklist to avoid compatibility debt</h2>
+<p>If you ship web apps, run this quick pass before declaring old devices “done”:</p>
+<ol>
+<li><strong>Set compatibility targets on purpose.</strong> Don’t trust defaults blindly.</li>
+<li><strong>Test one real legacy device.</strong> Lab data misses messy reality.</li>
+<li><strong>Protect core journeys first.</strong> Playback, login, and basic navigation should degrade gracefully.</li>
+<li><strong>Audit build output after upgrades.</strong> Tooling updates can silently modernize your baseline.</li>
+<li><strong>Write down your support policy.</strong> If you drop old devices, explain why.</li>
+</ol>
+<p>You don’t need to support everything forever.</p>
+<p>But support should be an intentional product decision, not accidental collateral damage.</p>
+<h2>The bigger point: useful &gt; new</h2>
+<p>My iPad mini 2 didn’t become new again.</p>
+<p>It became useful again.</p>
+<p>That difference matters.</p>
+<p>Useful devices mean less waste. Less forced replacement. More access. More dignity for users who are never in the room when product decisions happen.</p>
+<p>So here’s my short message to builders:</p>
+<p>If your product can run on older hardware with a reasonable effort, do it.</p>
+<p>You might think you’re just changing a config file.</p>
+<p>But for someone else, you just brought a device—and a small daily joy—back to life.</p>
+<p>And at scale, you chipped away at compatibility debt.</p>
+<hr />
+<h2>Related reads</h2>
+<ul>
+<li><a href="https://github.com/luongnv89/blogs/blob/main/blog-posts/2026-02-05-zero-cost-software-workflow/draft-v0.1.md">Build Software for $0: A Practical LLM Workflow (2026)</a></li>
+<li><a href="https://github.com/luongnv89/blogs/blob/main/blog-posts/2026-01-30-claude-code-alternative-models/draft-v1.0.md">Claude Code Alternative Models</a></li>
+</ul>
+<hr />
+<h2>Images</h2>
+<p><img src="https://luongnv.com/posts/revive-old-ipad-mini-2/assets/ipad-mini-2-music-cli-1.jpg" alt="iPad mini 2 running music-cli with Tom &amp; Jerry playback" /></p>
+<p><img src="https://luongnv.com/posts/revive-old-ipad-mini-2/assets/ipad-mini-2-music-cli-2.jpg" alt="Second view of iPad mini 2 running music-cli live playback" /></p>
+<p><img src="https://luongnv.com/posts/revive-old-ipad-mini-2/assets/ipad-mini-2-vite-fix-proof.jpg" alt="Screenshot proof of the Vite compatibility fix for iPad mini 2" /></p>
+<hr />
+<h2>References</h2>
+<p>[1] YouTube App Store metadata (iTunes Lookup API): <a href="https://itunes.apple.com/lookup?id=544007664">https://itunes.apple.com/lookup?id=544007664</a><br />
+[2] iPad mini 2 support history (Wikipedia): <a href="https://en.wikipedia.org/wiki/IPad_Mini_2">https://en.wikipedia.org/wiki/IPad_Mini_2</a><br />
+[3] music-cli web app: <a href="https://music-cli.luongnv.com">https://music-cli.luongnv.com</a><br />
+[4] User photo evidence: <code>./assets/ipad-mini-2-music-cli-1.jpg</code><br />
+[5] User photo evidence: <code>./assets/ipad-mini-2-music-cli-2.jpg</code><br />
+[6] User technical proof screenshot: <code>./assets/ipad-mini-2-vite-fix-proof.jpg</code></p>
+<!-- post-body:end -->
+  </article>
+</main>
+</body>
+</html>
