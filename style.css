@@ -25,3 +25,4 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
 .cover img { width: 100%; border-radius: 6px; }
 figure { margin: 1.5em 0; }
 figcaption { color: var(--muted); font-size: 0.85em; text-align: center; margin-top: 0.4em; }
+figcaption p { margin: 0; }
